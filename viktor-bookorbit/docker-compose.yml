@@ -1,0 +1,80 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: viktor-bookorbit_app_1
+      APP_PORT: 3000
+      # Kobo, KOReader, OPDS readers and the BookOrbit iPhone app call the API
+      # without the Umbrel login cookie. BookOrbit enforces its own auth there;
+      # the Umbrel login still protects the web UI.
+      PROXY_AUTH_WHITELIST: "/api/*"
+
+  app:
+    image: ghcr.io/bookorbit/bookorbit:3.11.0
+    # No `user:` on purpose: the upstream entrypoint starts as root, fixes
+    # ownership of /data, then drops to PUID:PGID (1000:1000).
+    restart: on-failure
+    init: true
+    stop_grace_period: 30s
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Copenhagen
+      APP_URL: http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      POSTGRES_HOST: viktor-bookorbit_db_1
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: bookorbit
+      POSTGRES_PASSWORD: ${APP_VIKTOR_BOOKORBIT_DB_PASSWORD}
+      POSTGRES_DB: bookorbit
+      JWT_SECRET: ${APP_VIKTOR_BOOKORBIT_JWT_SECRET}
+      # One-time token for creating the first admin account. Umbrel shows it
+      # as the app password (deterministicPassword: true in the manifest).
+      SETUP_BOOTSTRAP_TOKEN: ${APP_PASSWORD}
+      EMAIL_ENCRYPTION_KEY: ${APP_VIKTOR_BOOKORBIT_EMAIL_KEY}
+      MIGRATION_ENCRYPTION_KEY: ${APP_VIKTOR_BOOKORBIT_MIGRATION_KEY}
+      BOOK_REQUEST_ENCRYPTION_KEY: ${APP_VIKTOR_BOOKORBIT_REQUEST_KEY}
+      AI_ENCRYPTION_KEY: ${APP_VIKTOR_BOOKORBIT_AI_KEY}
+      LIBRARY_BROWSE_ROOT: /books
+    volumes:
+      - ${APP_DATA_DIR}/data/app:/data
+      - ${APP_DATA_DIR}/data/books:/books
+    # Hardening mirrors upstream's own docker-compose.yml.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    # BookOrbit needs the pgvector extension, so upstream uses this image.
+    image: pgvector/pgvector:0.8.7-pg18
+    user: "1000:1000"
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_USER: bookorbit
+      POSTGRES_PASSWORD: ${APP_VIKTOR_BOOKORBIT_DB_PASSWORD}
+      POSTGRES_DB: bookorbit
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookorbit -d bookorbit"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s

@@ -1,0 +1,53 @@
+manifestVersion: 1
+id: viktor-bookorbit
+storage:
+  dataRoot: data
+folderAccess:
+  - id: books
+    name: Books library
+    note: This folder appears in BookOrbit as /books. Add /books as a library folder in BookOrbit.
+    mounts:
+      - service: app
+        targetPath: /books
+environment:
+  - name: APP_URL
+    services:
+      - app
+    default: http://umbrel.local:2666
+    note: The address you open BookOrbit at. Change it if you use Tailscale, an IP address or HTTPS, so Kobo links, emails and live updates point to the right place.
+  - name: TZ
+    services:
+      - app
+    default: Europe/Copenhagen
+    note: Your time zone, for example Europe/Copenhagen.
+category: files
+name: BookOrbit
+version: "3.11.0"
+tagline: Your self-hosted library for ebooks, comics and audiobooks
+icon: https://raw.githubusercontent.com/bookorbit/bookorbit/v3.11.0/docs/images/bookorbit-icon.png
+description: >-
+  First-run setup: open BookOrbit, paste the password Umbrel shows for this app into the Setup token field, then create your own admin account with your own password.
+
+
+  BookOrbit organises your ebooks, PDFs, comics and audiobooks and lets you read them anywhere: in the browser, on iPhone and Apple Watch, on Kobo e-readers, or in KOReader. Reading progress, highlights and status stay in sync across all of them.
+
+
+  It fetches metadata and covers from many providers, tracks reading statistics, supports multiple users, delivers books over OPDS and Send-to-Kindle, and syncs to Hardcover, Readwise and StoryGraph.
+
+
+  Your books live in this app's data folder by default. To use a folder you already have, change Books library in the app's settings.
+releaseNotes: ""
+developer: BookOrbit
+website: https://bookorbit.app
+dependencies: []
+repo: https://github.com/bookorbit/bookorbit
+support: https://github.com/bookorbit/bookorbit/issues
+port: 2666
+gallery:
+  - https://raw.githubusercontent.com/bookorbit/bookorbit/v3.11.0/docs/images/dashboard-overview.png
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+deterministicPassword: true
+submitter: Viktor Simonic
+submission: https://github.com/Viktor-Fury/umbrel-app-store

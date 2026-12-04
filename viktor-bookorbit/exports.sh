@@ -1,0 +1,6 @@
+export APP_VIKTOR_BOOKORBIT_DB_PASSWORD="$(derive_entropy "${app_entropy_identifier}-postgres-password")"
+export APP_VIKTOR_BOOKORBIT_JWT_SECRET="$(derive_entropy "${app_entropy_identifier}-jwt-secret")"
+export APP_VIKTOR_BOOKORBIT_EMAIL_KEY="$(derive_entropy "${app_entropy_identifier}-email-encryption-key")"
+export APP_VIKTOR_BOOKORBIT_MIGRATION_KEY="$(derive_entropy "${app_entropy_identifier}-migration-encryption-key")"
+export APP_VIKTOR_BOOKORBIT_REQUEST_KEY="$(derive_entropy "${app_entropy_identifier}-book-request-encryption-key")"
+export APP_VIKTOR_BOOKORBIT_AI_KEY="$(derive_entropy "${app_entropy_identifier}-ai-encryption-key")"
