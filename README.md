@@ -7,7 +7,7 @@ A personal community app store for [umbrelOS](https://umbrel.com). It packages s
 | App | Version | Port | Upstream |
 | --- | --- | --- | --- |
 | BookOrbit | 3.11.0 | 2666 | [bookorbit/bookorbit](https://github.com/bookorbit/bookorbit) |
-| Split | 1.0.0 | 2668 | This repo (`viktor-split/app`) |
+| Split | 1.1.0 | 2668 | This repo (`viktor-split/hooks/web`) |
 
 ## Add this store to your Umbrel
 
@@ -56,12 +56,13 @@ Bump the image tag in `viktor-bookorbit/docker-compose.yml` and `version` in `vi
 
 ## Split
 
-Shared expenses for two people in EUR and DKK: log what you paid, set the split with a slider, see who owes whom.
+Shared expenses in EUR and DKK for two or more people: log what you paid, add notes, choose who it was for (slider for two, shares for more), see who owes whom.
 
-- The app is a single stdlib Python script and one HTML file in `viktor-split/app`, run on the stock `python:3.13-alpine` image (pinned by digest).
+- The app is a single stdlib Python script and one HTML file in `viktor-split/hooks/web`, run on the stock `python:3.13-alpine` image (pinned by digest).
 - Data is one JSON file at `app-data/viktor-split/data/split.json`.
 - The Umbrel login is **off** for this app so a partner without an Umbrel account can use it. Only open it over your LAN or Tailscale.
-- To update, edit the files in `viktor-split/app`, bump `version` in `viktor-split/umbrel-app.yml`, then push.
+- The code lives under `hooks/` because Umbrel only copies `docker-compose.yml`, `umbrel-app.yml`, templates and `hooks/` into app-data on an update.
+- To update, edit the files in `viktor-split/hooks/web`, bump `version` in `viktor-split/umbrel-app.yml`, then push.
 
 ## License
 

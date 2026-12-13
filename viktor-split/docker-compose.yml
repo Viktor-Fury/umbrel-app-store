@@ -10,7 +10,9 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    # Stock Python image; the app is a single stdlib script shipped in ./app.
+    # Stock Python image; the app is a single stdlib script shipped in ./hooks/web.
+    # It lives under hooks/ because Umbrel only copies docker-compose.yml,
+    # umbrel-app.yml, templates and hooks/ into app-data when an app updates.
     image: python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
     user: "1000:1000"
     restart: on-failure
@@ -21,7 +23,7 @@ services:
       DATA_DIR: /data
       TZ: Europe/Copenhagen
     volumes:
-      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/hooks/web:/app:ro
       - ${APP_DATA_DIR}/data:/data
     read_only: true
     cap_drop:

@@ -2,9 +2,10 @@
 """Split: tiny shared-expense server. Stdlib only.
 
 Serves index.html and a JSON API backed by a single file.
-  GET    /api/state            -> {"expenses": [...], "settings": {...}}
+  GET    /api/state            -> {"version": 2, "people": [...], "expenses": [...], "settings": {...}}
   PUT    /api/expenses/<id>    -> upsert one expense
   DELETE /api/expenses/<id>    -> delete one expense
+  PUT    /api/people           -> replace the people list
   PUT    /api/settings         -> replace shared settings
 Env: PORT (default 3000), DATA_DIR (default ./data)
 """
@@ -22,18 +23,56 @@ DATA_FILE = DATA_DIR / "split.json"
 PORT = int(os.environ.get("PORT", "3000"))
 LOCK = threading.Lock()
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/icon.png": ("icon.png", "image/png"),
 }
+DEFAULT_COLORS = ["#2f7bf6", "#e5609b", "#34a36b", "#ef8a2f", "#8b5cf6", "#14a3b8"]
+
+
+def migrate(state):
+    """v1 (two people, payer a/b, ratio) -> v2 (people list, shares, per-person settled)."""
+    if state.get("version") == 2:
+        return state, False
+    s = state.get("settings") or {}
+    people = [
+        {"id": "a", "name": s.get("nameA") or "V", "color": DEFAULT_COLORS[0]},
+        {"id": "b", "name": s.get("nameB") or "Sandrina", "color": DEFAULT_COLORS[1]},
+    ]
+    expenses = []
+    for e in state.get("expenses", []):
+        ratio = int(e.get("ratio", 50))
+        payer = e.get("payer", "a")
+        other = "b" if payer == "a" else "a"
+        expenses.append({
+            "id": e["id"],
+            "title": e.get("title", ""),
+            "notes": "",
+            "amount": e["amount"],
+            "currency": e["currency"],
+            "date": e["date"],
+            "payer": payer,
+            "shares": {"a": ratio, "b": 100 - ratio},
+            "settled": {other: bool(e.get("settled"))},
+            "createdAt": e.get("createdAt"),
+            "updatedAt": e.get("updatedAt"),
+        })
+    settings = {"rate": s.get("rate", 7.46)}
+    return {"version": 2, "people": people, "expenses": expenses, "settings": settings}, True
 
 
 def load():
     try:
-        return json.loads(DATA_FILE.read_text())
+        state = json.loads(DATA_FILE.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
-        return {"expenses": [], "settings": {}}
+        state = {"expenses": [], "settings": {}}
+    state, changed = migrate(state)
+    if changed and DATA_FILE.exists():
+        save(state)
+    return state
 
 
 def save(state):
@@ -48,30 +87,57 @@ def clean_expense(e, eid):
     if not isinstance(e, dict):
         raise ValueError("expense must be an object")
     amount = float(e["amount"])
-    ratio = int(e["ratio"])
-    if amount <= 0 or not 0 <= ratio <= 100:
-        raise ValueError("bad amount/ratio")
-    if e.get("currency") not in ("EUR", "DKK") or e.get("payer") not in ("a", "b"):
-        raise ValueError("bad currency/payer")
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(e.get("date", ""))):
+    if amount <= 0:
+        raise ValueError("bad amount")
+    if e.get("currency") not in ("EUR", "DKK"):
+        raise ValueError("bad currency")
+    if not ID_RE.match(str(e.get("payer", ""))):
+        raise ValueError("bad payer")
+    if not DATE_RE.match(str(e.get("date", ""))):
         raise ValueError("bad date")
+    shares = e.get("shares")
+    if not isinstance(shares, dict) or not 1 <= len(shares) <= 50:
+        raise ValueError("bad shares")
+    shares = {str(k): float(v) for k, v in shares.items() if ID_RE.match(str(k))}
+    if any(v < 0 for v in shares.values()) or sum(shares.values()) <= 0:
+        raise ValueError("bad shares")
+    settled = e.get("settled") or {}
+    if not isinstance(settled, dict):
+        raise ValueError("bad settled")
     return {
         "id": eid,
         "title": str(e.get("title", ""))[:80],
+        "notes": str(e.get("notes", ""))[:2000],
         "amount": round(amount, 2),
         "currency": e["currency"],
         "date": e["date"],
         "payer": e["payer"],
-        "ratio": ratio,
-        "settled": bool(e.get("settled")),
-        "settledAt": e.get("settledAt"),
+        "shares": shares,
+        "settled": {str(k): bool(v) for k, v in settled.items() if ID_RE.match(str(k))},
         "createdAt": e.get("createdAt"),
         "updatedAt": e.get("updatedAt"),
     }
 
 
+def clean_people(body):
+    if not isinstance(body, list) or not 1 <= len(body) <= 30:
+        raise ValueError("people must be a list of 1-30")
+    out, seen = [], set()
+    for p in body:
+        pid = str(p.get("id", ""))
+        if not ID_RE.match(pid) or pid in seen:
+            raise ValueError("bad person id")
+        seen.add(pid)
+        name = str(p.get("name", "")).strip()[:24]
+        if not name:
+            raise ValueError("person needs a name")
+        color = p.get("color") if COLOR_RE.match(str(p.get("color", ""))) else DEFAULT_COLORS[len(out) % len(DEFAULT_COLORS)]
+        out.append({"id": pid, "name": name, "color": color})
+    return out
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.0"
+    server_version = "Split/1.1"
 
     def log_message(self, fmt, *args):
         pass
@@ -127,9 +193,19 @@ class Handler(BaseHTTPRequestHandler):
             if p == "settings":
                 if not isinstance(body, dict):
                     raise ValueError("settings must be an object")
+                rate = float(body.get("rate", 7.46))
+                if rate <= 0:
+                    raise ValueError("bad rate")
                 with LOCK:
                     s = load()
-                    s["settings"] = {k: body[k] for k in ("nameA", "nameB", "rate", "ratio", "lastCurrency") if k in body}
+                    s["settings"] = {"rate": rate}
+                    save(s)
+                return self.send_json({"ok": True})
+            if p == "people":
+                people = clean_people(body)
+                with LOCK:
+                    s = load()
+                    s["people"] = people
                     save(s)
                 return self.send_json({"ok": True})
             m = re.match(r"^expenses/([^/]+)$", p)
@@ -140,7 +216,7 @@ class Handler(BaseHTTPRequestHandler):
                     s["expenses"] = [x for x in s["expenses"] if x.get("id") != e["id"]] + [e]
                     save(s)
                 return self.send_json({"ok": True})
-        except (ValueError, KeyError, TypeError, json.JSONDecodeError) as ex:
+        except (ValueError, KeyError, TypeError, AttributeError, json.JSONDecodeError) as ex:
             return self.send_json({"error": str(ex)}, 400)
         return self.send_json({"error": "not found"}, 404)
 

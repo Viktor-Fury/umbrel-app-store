@@ -2,19 +2,24 @@ manifestVersion: 1
 id: viktor-split
 category: finance
 name: Split
-version: "1.0.0"
-tagline: Shared expenses for two, in EUR and DKK
-icon: https://raw.githubusercontent.com/Viktor-Fury/umbrel-app-store/main/viktor-split/app/icon.png
+version: "1.1.0"
+tagline: Shared expenses in EUR and DKK, for two or more people
+icon: https://raw.githubusercontent.com/Viktor-Fury/umbrel-app-store/main/viktor-split/hooks/web/icon.png
 description: >-
-  Log what you paid for, set how it is split with a slider, and see who owes
-  whom. Expenses can be in EUR or DKK. Balances are kept per currency, and the
-  total is converted at a rate you set.
+  Log what you paid for, choose who it was for, and see who owes whom. Two
+  people split with a slider; three or more split by shares. Expenses can be
+  in EUR or DKK. Balances are combined at a rate you set and reduced to the
+  fewest payments.
 
 
   The Umbrel login is turned off for this app so your partner can open it
   without an Umbrel account. Open it only over your home network or Tailscale.
   On iPhone, use Share, then Add to Home Screen, to use it like an app.
-releaseNotes: ""
+releaseNotes: >-
+  People: add as many people as you like, each with their own colour. Expenses
+  show who paid and who owes as coloured chips; tap a chip to mark that
+  person's share as paid back. Expenses now have notes. Existing expenses
+  carry over automatically.
 developer: Viktor Simonic
 website: https://github.com/Viktor-Fury/umbrel-app-store
 dependencies: []
