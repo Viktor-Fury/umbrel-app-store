@@ -9,6 +9,9 @@ Serves index.html and a JSON API backed by a single file.
   DELETE /api/payments/<id>    -> delete one payment
   PUT    /api/people           -> replace the people list
   PUT    /api/settings         -> replace shared settings
+  PUT    /api/categories       -> replace the category list (name, icon, colour, keywords)
+  DELETE /api/categories       -> back to the built-in categories
+"categories" is absent from the state until someone edits them; the app then uses its defaults.
 Live EUR-based rates (ECB via Frankfurter, fallback open.er-api.com) are fetched
 hourly into DATA_DIR/rates.json and returned in /api/state as "live".
 Env: PORT (default 3000), DATA_DIR (default ./data)
@@ -33,7 +36,7 @@ LOCK = threading.Lock()
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 ICON_RE = re.compile(r"^[a-z0-9-]{1,64}$")
-CATEGORY_RE = re.compile(r"^[a-z-]{1,32}$")
+CATEGORY_RE = re.compile(r"^[a-z0-9-]{1,40}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -170,6 +173,41 @@ def clean_payment(p, pid):
     }
 
 
+def clean_categories(body):
+    if not isinstance(body, list) or not 1 <= len(body) <= 100:
+        raise ValueError("categories must be a list of 1-100")
+    out, seen = [], set()
+    for c in body:
+        if not isinstance(c, dict):
+            raise ValueError("category must be an object")
+        cid = str(c.get("id", ""))
+        if not CATEGORY_RE.match(cid) or cid in seen:
+            raise ValueError("bad category id")
+        seen.add(cid)
+        name = " ".join(str(c.get("name", "")).split())[:30]
+        if not name:
+            raise ValueError("category needs a name")
+        icon = str(c.get("icon", ""))
+        words = c.get("keywords") or []
+        if not isinstance(words, list):
+            raise ValueError("keywords must be a list")
+        kw = []
+        for w in words[:80]:
+            w = " ".join(str(w).lower().split())[:40]
+            if w and w not in kw:
+                kw.append(w)
+        out.append({
+            "id": cid,
+            "name": name,
+            "icon": icon if ICON_RE.match(icon) else "circle",
+            "color": c["color"] if COLOR_RE.match(str(c.get("color", ""))) else "#8e8e93",
+            "keywords": kw,
+        })
+    if "other" not in seen:
+        out.append({"id": "other", "name": "Other", "icon": "circle-ellipsis", "color": "#aeaeb2", "keywords": []})
+    return out
+
+
 def clean_people(body):
     if not isinstance(body, list) or not 1 <= len(body) <= 30:
         raise ValueError("people must be a list of 1-30")
@@ -205,7 +243,7 @@ def static_file(f):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.5"
+    server_version = "Split/1.6"
 
     def log_message(self, fmt, *args):
         pass
@@ -290,6 +328,13 @@ class Handler(BaseHTTPRequestHandler):
                     s["people"] = people
                     save(s)
                 return self.send_json({"ok": True})
+            if p == "categories":
+                cats = clean_categories(body)
+                with LOCK:
+                    s = load()
+                    s["categories"] = cats
+                    save(s)
+                return self.send_json({"ok": True})
             m = re.match(r"^(expenses|payments)/([^/]+)$", p)
             if m and ID_RE.match(m.group(2)):
                 kind, rid = m.groups()
@@ -305,6 +350,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         kind, p = self.route()
+        if kind == "api" and p == "categories":
+            with LOCK:
+                s = load()
+                s.pop("categories", None)
+                save(s)
+            return self.send_json({"ok": True})
         m = re.match(r"^(expenses|payments)/([^/]+)$", p) if kind == "api" else None
         if not m:
             return self.send_json({"error": "not found"}, 404)

@@ -2,7 +2,7 @@ manifestVersion: 1
 id: viktor-split
 category: finance
 name: Split
-version: "1.5.0"
+version: "1.6.0"
 tagline: Shared expenses in EUR, DKK, GBP and USD with live rates
 icon: https://raw.githubusercontent.com/Viktor-Fury/umbrel-app-store/main/viktor-split/hooks/web/icon.png
 description: >-
@@ -16,11 +16,12 @@ description: >-
   without an Umbrel account. Open it only over your home network or Tailscale.
   On iPhone, use Share, then Add to Home Screen, to use it like an app.
 releaseNotes: >-
-  Categories: every expense is sorted into one of 13 categories automatically
-  (from its name and icon), or pick one yourself. The Logbook now shows a
-  spending-by-category chart for this month, this year or all time; tap a
-  category to filter the list. On tablets and computers Split uses the extra
-  space, with the balance and chart in a sidebar next to the list.
+  Your own categories: add, rename, reorder and delete them, and pick any
+  icon from the full library plus any colour. Give a category its own words
+  (like "padel, gym") and matching expenses go there automatically.
+  Categories are saved on your Umbrel, so everyone sees the same list. Open
+  them from Edit on the chart, from Settings, or with New category right in
+  an expense.
 developer: Viktor Simonic
 website: https://github.com/Viktor-Fury/umbrel-app-store
 dependencies: []

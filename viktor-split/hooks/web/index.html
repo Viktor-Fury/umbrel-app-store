@@ -363,6 +363,45 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .toast button { color: var(--yellow); font-weight: 600; }
 
+  /* Category manager */
+  .ctile { --c: var(--ink-2); flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .ctile .ico { width: 18px; height: 18px; }
+  .ctile.big { width: 52px; height: 52px; border-radius: 14px; }
+  .ctile.big .ico { width: 28px; height: 28px; }
+  .crow { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); }
+  .crow .open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 0; }
+  .crow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .crow .txt b { font-weight: 500; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .txt span { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .n { font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .crow .chev { width: 14px; height: 14px; color: var(--ink-3); flex: none; }
+  .crow .mv { display: flex; flex-direction: column; }
+  .crow .mv button { width: 28px; height: 22px; border-radius: 6px; color: var(--ink-2); display: grid; place-items: center; }
+  .crow .mv button:hover:not(:disabled) { color: var(--ink); background: var(--bg-2); }
+  .crow .mv button:disabled { opacity: .25; cursor: default; }
+  .crow .mv svg { width: 14px; height: 14px; }
+  .crow.add .ctile { --c: var(--blue); }
+  .crow.add .open { color: var(--blue); font-weight: 500; }
+  .sheet .back.sm { margin: -4px 0 8px -6px; }
+  .ce-hero { display: flex; align-items: center; gap: 14px; padding: 6px 0 14px; border-bottom: 1px solid var(--line); }
+  .ce-hero input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 22px; font-weight: 600; letter-spacing: -.01em; padding: 6px 0; }
+  .ce-sec { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .ce-sec > .lbl { display: block; color: var(--ink-2); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
+  .ce-colors { display: grid; grid-template-columns: repeat(auto-fill, 32px); gap: 10px; }
+  .ce-colors button, .ce-colors label { width: 32px; height: 32px; border-radius: 50%; background: var(--s); cursor: pointer; position: relative; display: block; }
+  .ce-colors [aria-pressed="true"], .ce-colors label.on { box-shadow: 0 0 0 2.5px var(--sheet), 0 0 0 4.5px var(--s); }
+  .ce-colors label { background: conic-gradient(#ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #5856d6, #af52de, #ff2d92, #ff3b30); }
+  .ce-colors label.on { background: var(--s); }
+  .ce-colors label input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+  .ce-words { width: 100%; border: 0; outline: 0; background: var(--bg-2); border-radius: 10px; padding: 10px 12px; font-size: 15px; resize: none; min-height: 44px; }
+  .ce-sec .picker-top { margin-bottom: 8px; }
+  .ce-sec .ic-grid { max-height: 260px; }
+  .ce-sec .ic-grid button[aria-pressed="true"] { background: var(--c); }
+  .cat-card .edit { font-size: 14px; font-weight: 600; color: var(--blue); padding: 2px 4px; }
+  .cat-card .hd .grp { display: flex; align-items: center; gap: 10px; }
+  .cat-opt.more { color: var(--blue); }
+  .cat-opt.more .ico { color: var(--blue); }
+
   /* ---------- Bigger screens ---------- */
   @media (min-width: 700px) {
     .app { max-width: 780px; padding-left: 40px; padding-right: 40px; padding-top: calc(env(safe-area-inset-top) + 40px); }
@@ -431,7 +470,7 @@
     </div>
   </section>
   <section class="cat-card" id="catCard" aria-label="Spending by category">
-    <div class="hd"><h2 id="catHead">Spending by category</h2><div class="seg" role="group" aria-label="Period" id="catPeriod"></div></div>
+    <div class="hd"><div class="grp"><h2 id="catHead">Spending by category</h2><button type="button" class="edit" id="catEditBtn">Edit</button></div><div class="seg" role="group" aria-label="Period" id="catPeriod"></div></div>
     <div id="catBody"></div>
   </section>
   </aside>
@@ -543,10 +582,46 @@
   </div>
 </form>
 
+<!-- Categories sheet -->
+<form class="sheet" id="catSheet" autocomplete="off" aria-label="Categories">
+  <div id="catListPane">
+    <h2>Categories</h2>
+    <div id="catList"></div>
+    <p class="note-text">Expenses are sorted automatically from their name and icon. Give a category its own words (open it) and anything with those words in the title goes there. Deleting a category puts its expenses back on automatic.</p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="catReset">Reset to defaults</button>
+      <button type="submit" class="btn">Done</button>
+    </div>
+  </div>
+  <div id="catEditPane" hidden>
+    <button type="button" class="back sm" id="catBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Categories</button>
+    <div class="ce-hero">
+      <span class="ctile big" id="ceTile"></span>
+      <input id="ceName" placeholder="Category name" maxlength="30" aria-label="Category name" enterkeyhint="done">
+    </div>
+    <div class="ce-sec"><span class="lbl">Colour</span><div class="ce-colors" id="ceColors" role="group" aria-label="Colour"></div></div>
+    <div class="ce-sec">
+      <span class="lbl">Icon</span>
+      <div class="picker-top"><input type="search" id="ceIcSearch" placeholder="Search icons" aria-label="Search icons" autocomplete="off"></div>
+      <div class="ic-grid" id="ceIcGrid" role="group" aria-label="Icons"></div>
+    </div>
+    <div class="ce-sec">
+      <label class="lbl" for="ceWords">Auto-pick words</label>
+      <textarea class="ce-words" id="ceWords" rows="2" placeholder="padel, climbing, bouldering" maxlength="1200"></textarea>
+      <p class="note-text">Separate with commas. Phrases like “dog food” work too. These win over the built-in guesses.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="ceDelete">Delete category</button>
+      <button type="button" class="btn" id="ceSave">Save</button>
+    </div>
+  </div>
+</form>
+
 <!-- Settings sheet -->
 <form class="sheet" id="settings" autocomplete="off" aria-label="Settings">
   <h2>Settings</h2>
   <div class="props">
+    <div class="prop"><span class="lbl">Categories</span><button type="button" class="link-btn" id="sCats">Edit categories</button></div>
     <div class="prop"><label for="sAuto">Live exchange rates</label><span class="switch"><input type="checkbox" id="sAuto"><span></span></span></div>
     <div class="prop"><label for="sDKK">1 EUR in DKK</label><input type="number" id="sDKK" step="0.0001" min="0"></div>
     <div class="prop"><label for="sGBP">1 EUR in GBP</label><input type="number" id="sGBP" step="0.0001" min="0"></div>
@@ -614,6 +689,7 @@
       expenses: s.expenses || [],
       payments: s.payments || [],
       settings: normSettings(s.settings),
+      categories: Array.isArray(s.categories) && s.categories.length ? s.categories : null,
       live: s.live || null,
     };
   }
@@ -871,6 +947,7 @@
   let logOpen = false;
 
   function render() {
+    syncCats();
     if (!CURS.includes(display)) display = 'EUR';
     $('#dispSeg').innerHTML = segHTML(display);
 
@@ -954,6 +1031,7 @@
     const was = openSheet;
     openSheet.classList.remove('open'); $('#scrim').classList.remove('open'); openSheet = null;
     if (was.id === 'peopleSheet') commitPeople();
+    if (was.id === 'catSheet') commitCats();
   }
   $('#scrim').addEventListener('click', hide);
   document.addEventListener('keydown', (e) => {
@@ -1110,10 +1188,8 @@
     const q = $('#icSearch').value;
     const all = searchIcons(q);
     const cur = form.icon || $('#fIconBtn').dataset.icon;
-    const list = all.slice(0, 240);
     $('#icAuto').setAttribute('aria-pressed', !form.icon);
-    $('#icGrid').innerHTML = list.map(n => `<button type="button" data-ic="${esc(n)}" title="${esc(n.replace(/-/g, ' '))}" aria-label="${esc(n.replace(/-/g, ' '))}" aria-pressed="${n === cur}">${iconSVG(n)}</button>`).join('')
-      + (!all.length ? `<div class="ic-note">No icons for “${esc(q)}”.</div>` : all.length > list.length ? `<div class="ic-note">${all.length - list.length} more. Keep typing to narrow it down.</div>` : '');
+    $('#icGrid').innerHTML = iconButtons(all, cur, q);
   }
   $('#fIconBtn').addEventListener('click', () => {
     const pk = $('#iconPicker');
@@ -1131,7 +1207,7 @@
   $('#icAuto').addEventListener('click', () => { form.icon = ''; closePickers(); updateIcon(); });
 
   // ---------- Categories ----------
-  const CATS = [
+  const DEFAULT_CATS = [
     { id: 'food', name: 'Food & drink', color: '#ff9500', icon: 'utensils' },
     { id: 'groceries', name: 'Groceries', color: '#34c759', icon: 'shopping-cart' },
     { id: 'transport', name: 'Transport', color: '#007aff', icon: 'car-front' },
@@ -1146,14 +1222,37 @@
     { id: 'gifts', name: 'Gifts & occasions', color: '#ff2d92', icon: 'gift' },
     { id: 'other', name: 'Other', color: '#aeaeb2', icon: 'circle-ellipsis' },
   ];
-  const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
-  // Automatic category: a keyword that overrides its icon ("Wolt" is food, not a bike; "Dog bed" is pets),
-  // else the icon's category, else Other.
+  // The live list: shared custom categories if anyone has edited them, else the defaults.
+  let CATS = [], CAT = {}, KW = {}, PHRASES = [], BYICON = {};
+  function syncCats() {
+    const src = state.categories || DEFAULT_CATS;
+    CATS = src.map(c => ({ keywords: [], ...c }));
+    if (!CATS.some(c => c.id === 'other')) CATS.push({ ...DEFAULT_CATS[DEFAULT_CATS.length - 1], keywords: [] });
+    CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+    KW = {}; PHRASES = []; BYICON = {};
+    for (const c of CATS) {
+      for (const k of c.keywords || []) {
+        if (k.includes(' ')) PHRASES.push([k, c.id]);
+        else if (!Object.hasOwn(KW, k)) KW[k] = c.id;
+      }
+      if (c.id !== 'other' && !Object.hasOwn(BYICON, c.icon)) BYICON[c.icon] = c.id;
+    }
+    PHRASES.sort((a, b) => b[0].length - a[0].length);
+  }
+  syncCats();
+  // Automatic category, strongest first: your own words and phrases; built-in words that override
+  // the icon ("Wolt" is food, "Dog bed" is pets); a category that uses the same icon; the icon's
+  // built-in category; Other.
   function autoCat(title, icon) {
-    if (!ICONS) return 'other';
     const words = (title || '').toLowerCase().match(/[\p{L}\p{N}&'+-]+/gu) || [];
-    for (let i = words.length - 1; i >= 0; i--) { const c = look(ICONS.kg || {}, words[i]); if (c) return c; }
-    return (ICONS.g || {})[icon] || 'other';
+    const line = ' ' + words.join(' ') + ' ';
+    for (const [ph, id] of PHRASES) if (line.includes(' ' + ph + ' ')) return id;
+    for (let i = words.length - 1; i >= 0; i--) { const c = look(KW, words[i]); if (c) return c; }
+    if (!ICONS) return 'other';
+    for (let i = words.length - 1; i >= 0; i--) { const c = look(ICONS.kg || {}, words[i]); if (c && CAT[c]) return c; }
+    if (icon && BYICON[icon]) return BYICON[icon];
+    const g = (ICONS.g || {})[icon];
+    return g && CAT[g] ? g : 'other';
   }
   const expCat = (e) => CAT[e.category] ? e.category : autoCat(e.title, (e.icon && ICONS && ICONS.i[e.icon]) ? e.icon : autoIcon(e.title));
   const tagHTML = (id) => { const c = CAT[id] || CAT.other; return `<span class="tag" style="--c:${c.color}"><i></i>${esc(c.name)}</span>`; };
@@ -1169,7 +1268,9 @@
   function renderCatPick(auto) {
     const sel = form.category;
     $('#fCatPick').innerHTML = `<button type="button" class="cat-opt" data-cat="" aria-pressed="${!sel}">${iconSVG('sparkles')}Auto · ${esc(CAT[auto].name)}</button>`
-      + CATS.map(c => `<button type="button" class="cat-opt" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${c.id === sel}">${iconSVG(c.icon)}${esc(c.name)}</button>`).join('');
+      + CATS.map(c => `<button type="button" class="cat-opt" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${c.id === sel}">${iconSVG(c.icon)}${esc(c.name)}</button>`).join('')
+      + `<button type="button" class="cat-opt more" data-new-cat>${iconSVG('plus')}New category</button>`
+      + `<button type="button" class="cat-opt more" data-edit-cats>${iconSVG('settings-2')}Edit categories</button>`;
   }
   $('#fCatBtn').addEventListener('click', () => {
     const open = $('#fCatPick').hidden;
@@ -1180,8 +1281,183 @@
     }
   });
   $('#fCatPick').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-edit-cats]')) { openCats({ back: $('#sheet') }); return; }
+    if (ev.target.closest('[data-new-cat]')) { openCats({ back: $('#sheet'), create: true, name: $('#fTitle').value }); return; }
     const b = ev.target.closest('[data-cat]'); if (!b) return;
     form.category = b.dataset.cat; closePickers(); updateCat();
+  });
+
+  // ---------- Category manager ----------
+  const PALETTE = ['#ff3b30', '#ff9500', '#f2b705', '#34c759', '#00c7be', '#32ade6', '#007aff', '#5856d6',
+    '#af52de', '#ff2d92', '#a2845e', '#8e8e93', '#1d7a46', '#b4261c', '#0b4f9c', '#4b5563'];
+  const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+  const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  let catDraft = null, catResetAll = false, catBack = null, ceId = null, ce = null, ceNew = false, catAfter = null;
+  const tileHTML = (c, big) => `<span class="ctile${big ? ' big' : ''}" style="--c:${c.color}">${iconSVG(c.icon)}</span>`;
+  const parseWords = (str) => [...new Set(str.split(/[,;\n]/).map(w => w.trim().toLowerCase().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 80);
+
+  function openCats(opts = {}) {
+    catBack = opts.back || null;
+    catAfter = null;
+    if (openSheet) { openSheet.classList.remove('open'); openSheet = null; }
+    catDraft = CATS.map(c => ({ ...c, keywords: [...(c.keywords || [])] }));
+    catResetAll = false;
+    if (opts.create) editCat(null, opts.name); else showCatList();
+    show($('#catSheet'));
+  }
+  function catCounts() {
+    const n = {};
+    for (const e of state.expenses) { const c = expCat(e); n[c] = (n[c] || 0) + 1; }
+    return n;
+  }
+  function showCatList() {
+    $('#catEditPane').hidden = true; $('#catListPane').hidden = false;
+    const n = catCounts();
+    $('#catList').innerHTML = catDraft.map((c, i) => `<div class="crow" data-cid="${esc(c.id)}">
+        <button type="button" class="open" data-edit aria-label="Edit ${esc(c.name)}">${tileHTML(c)}
+          <span class="txt"><b>${esc(c.name)}</b>${c.keywords.length ? `<span>${esc(c.keywords.join(', '))}</span>` : ''}</span>
+          <span class="n">${n[c.id] || ''}</span>${CHEV}</button>
+        <span class="mv"><button type="button" data-mv="-1" aria-label="Move ${esc(c.name)} up" ${i ? '' : 'disabled'}>${UP}</button><button type="button" data-mv="1" aria-label="Move ${esc(c.name)} down" ${i < catDraft.length - 1 ? '' : 'disabled'}>${DOWN}</button></span>
+      </div>`).join('')
+      + `<div class="crow add"><button type="button" class="open" data-add>${tileHTML({ color: 'var(--blue)', icon: 'plus' })}<span class="txt"><b>New category</b></span></button></div>`;
+  }
+  function editCat(id, name) {
+    ceNew = !id;
+    ceId = id || ('c-' + uid()).slice(0, 40);
+    const c = id ? catDraft.find(x => x.id === id) : null;
+    const guess = name ? (autoIcon(name) || 'tag') : 'tag';
+    ce = c ? { ...c, keywords: [...c.keywords] } : { id: ceId, name: name ? name.trim().slice(0, 30) : '', icon: guess, color: PALETTE[catDraft.length % PALETTE.length], keywords: [] };
+    $('#catListPane').hidden = true; $('#catEditPane').hidden = false;
+    $('#ceName').value = ce.name;
+    $('#ceWords').value = ce.keywords.join(', ');
+    $('#ceIcSearch').value = '';
+    $('#ceDelete').hidden = ceNew || ce.id === 'other';
+    $('#ceSave').textContent = ceNew ? 'Add category' : 'Save';
+    renderCe();
+    if (ceNew && !ce.name) setTimeout(() => $('#ceName').focus(), 250);
+  }
+  function renderCe() {
+    $('#ceTile').outerHTML = `<span class="ctile big" id="ceTile" style="--c:${ce.color}">${iconSVG(ce.icon)}</span>`;
+    const custom = !PALETTE.includes(ce.color.toLowerCase());
+    $('#ceColors').innerHTML = PALETTE.map(c => `<button type="button" style="--s:${c}" data-col="${c}" aria-pressed="${c === ce.color.toLowerCase()}" aria-label="Colour ${c}"></button>`).join('')
+      + `<label class="${custom ? 'on' : ''}" style="--s:${ce.color}" title="Any colour"><input type="color" id="ceCustom" value="${ce.color}" aria-label="Any colour"></label>`;
+    $('#ceSave').disabled = !$('#ceName').value.trim();
+    renderCeIcons();
+  }
+  function renderCeIcons() {
+    const g = $('#ceIcGrid');
+    g.style.setProperty('--c', ce.color);
+    if (!ICONS) { g.innerHTML = '<div class="ic-note">Loading icons…</div>'; return; }
+    const q = $('#ceIcSearch').value;
+    const all = q ? searchIcons(q)
+      : [...new Set([ce.icon, ...($('#ceName').value.trim() ? searchIcons($('#ceName').value.trim()).slice(0, 12) : []), ...CATS.map(c => c.icon), ...searchIcons('')])];
+    g.innerHTML = iconButtons(all, ce.icon, q);
+  }
+  function iconButtons(all, cur, q) {
+    const list = all.slice(0, 240);
+    return list.map(n => `<button type="button" data-ic="${esc(n)}" title="${esc(n.replace(/-/g, ' '))}" aria-label="${esc(n.replace(/-/g, ' '))}" aria-pressed="${n === cur}">${iconSVG(n)}</button>`).join('')
+      + (!all.length ? `<div class="ic-note">No icons for “${esc(q)}”.</div>` : all.length > list.length ? `<div class="ic-note">${all.length - list.length} more. Keep typing to narrow it down.</div>` : '');
+  }
+  function saveCe() {
+    const name = $('#ceName').value.trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (!name) { $('#ceName').focus(); return; }
+    ce.name = name;
+    ce.keywords = parseWords($('#ceWords').value);
+    const i = catDraft.findIndex(x => x.id === ce.id);
+    if (i >= 0) catDraft[i] = ce;
+    else { const o = catDraft.findIndex(x => x.id === 'other'); catDraft.splice(o >= 0 ? o : catDraft.length, 0, ce); }
+    if (ceNew && catBack) catAfter = ce.id;   // came from an expense: select the new category there
+    if (ceNew && catBack) { hide(); return; }
+    showCatList();
+  }
+  function commitCats() {
+    const back = catBack, pick = catAfter;
+    catBack = null; catAfter = null;
+    if (catDraft) {
+      const before = JSON.stringify(state.categories);
+      if (catResetAll && JSON.stringify(catDraft) === JSON.stringify(DEFAULT_CATS.map(c => ({ keywords: [], ...c })))) {
+        if (state.categories) { state.categories = null; push('DELETE', 'categories'); }
+      } else if (JSON.stringify(catDraft) !== JSON.stringify(CATS)) {
+        state.categories = catDraft;
+        push('PUT', 'categories', catDraft);
+      }
+      catDraft = null;
+      if (JSON.stringify(state.categories) !== before) render();
+    }
+    if (back) {
+      setTimeout(() => {
+        show(back);
+        if (pick && CAT[pick]) form.category = pick;
+        updateCat();
+      }, 0);
+    }
+  }
+  $('#catEditBtn').addEventListener('click', () => openCats());
+  $('#sCats').addEventListener('click', () => { $('#settings').dispatchEvent(new Event('submit', { cancelable: true })); openCats(); });
+  $('#catList').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-add]')) { editCat(null); return; }
+    const row = ev.target.closest('.crow'); if (!row) return;
+    const mv = ev.target.closest('[data-mv]');
+    if (mv) {
+      const i = catDraft.findIndex(c => c.id === row.dataset.cid), j = i + Number(mv.dataset.mv);
+      if (j < 0 || j >= catDraft.length) return;
+      [catDraft[i], catDraft[j]] = [catDraft[j], catDraft[i]];
+      showCatList();
+      const again = $(`#catList .crow[data-cid="${row.dataset.cid}"] [data-mv="${mv.dataset.mv}"]`);
+      (again && !again.disabled ? again : $(`#catList .crow[data-cid="${row.dataset.cid}"] [data-edit]`)).focus();
+      return;
+    }
+    if (ev.target.closest('[data-edit]')) editCat(row.dataset.cid);
+  });
+  $('#catBack').addEventListener('click', () => { if (ceNew && catBack) { hide(); return; } showCatList(); });
+  $('#ceName').addEventListener('input', () => {
+    $('#ceSave').disabled = !$('#ceName').value.trim();
+    if (ceNew && ce.icon === 'tag' || ceNew && ce.autoIcon) { const g = autoIcon($('#ceName').value); if (g) { ce.icon = g; ce.autoIcon = true; } }
+    if (!$('#ceIcSearch').value) renderCeIcons();
+    $('#ceTile').innerHTML = iconSVG(ce.icon);
+  });
+  $('#ceName').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); saveCe(); } });
+  $('#ceColors').addEventListener('click', (ev) => { const b = ev.target.closest('[data-col]'); if (b) { ce.color = b.dataset.col; renderCe(); } });
+  $('#ceColors').addEventListener('input', (ev) => {
+    if (ev.target.id !== 'ceCustom') return;
+    ce.color = ev.target.value.toLowerCase();
+    $('#ceTile').style.setProperty('--c', ce.color);
+    ev.target.parentElement.style.setProperty('--s', ce.color);
+    ev.target.parentElement.classList.add('on');
+    for (const b of $$('#ceColors [data-col]')) b.setAttribute('aria-pressed', 'false');
+    $('#ceIcGrid').style.setProperty('--c', ce.color);
+  });
+  $('#ceIcSearch').addEventListener('input', renderCeIcons);
+  $('#ceIcSearch').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const b = $('#ceIcGrid [data-ic]'); if (b) b.click(); } });
+  $('#ceIcGrid').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-ic]'); if (!b) return;
+    ce.icon = b.dataset.ic; delete ce.autoIcon;
+    $('#ceTile').innerHTML = iconSVG(ce.icon);
+    for (const x of $$('#ceIcGrid [data-ic]')) x.setAttribute('aria-pressed', x === b);
+  });
+  $('#ceSave').addEventListener('click', () => { delete ce.autoIcon; saveCe(); });
+  $('#ceDelete').addEventListener('click', () => {
+    const gone = ce, at = catDraft.findIndex(x => x.id === gone.id);
+    if (at < 0) { showCatList(); return; }
+    catDraft.splice(at, 1);
+    showCatList();
+    const n = state.expenses.filter(e => e.category === gone.id).length;
+    toast(`Deleted “${gone.name}”${n ? `. ${n} expense${n === 1 ? '' : 's'} back on automatic` : ''}`, () => {
+      if (!catDraft) return;   // sheet already closed and saved
+      catDraft.splice(at, 0, gone); showCatList();
+    });
+  });
+  $('#catReset').addEventListener('click', () => {
+    const prev = catDraft.map(c => ({ ...c })), prevReset = catResetAll;
+    catDraft = DEFAULT_CATS.map(c => ({ keywords: [], ...c }));
+    catResetAll = true;
+    showCatList();
+    toast('Back to the built-in categories', () => { if (!catDraft) return; catDraft = prev; catResetAll = prevReset; showCatList(); });
+  });
+  $('#catSheet').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!$('#catEditPane').hidden) { delete ce.autoIcon; saveCe(); return; }
+    hide();
   });
 
   // Chart: a donut of spending per category, in the display currency.
