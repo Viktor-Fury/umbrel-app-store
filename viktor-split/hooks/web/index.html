@@ -175,6 +175,50 @@
   .switch input:checked + span { background: var(--green); }
   .switch input:checked + span::after { transform: translateX(20px); }
   .prop input:disabled { color: var(--ink-2); opacity: 1; -webkit-text-fill-color: var(--ink-2); }
+  /* Icons */
+  .ico { width: 18px; height: 18px; flex: none; display: block; }
+  .item .head { align-items: center; }
+  .item .it-ic { color: var(--ink-2); flex: none; margin-right: -4px; }
+  .item.done .it-ic { color: var(--ink-3); }
+  .title-row { display: flex; align-items: center; gap: 12px; margin: 0 0 2px; }
+  .title-row .field-title { flex: 1; min-width: 0; margin: 0; }
+  .sheet #fNotes { padding-left: 50px; }
+  .ic-btn { flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--bg-2); color: var(--ink-2); display: grid; place-items: center; transition: background .15s, color .15s; }
+  .ic-btn .ico { width: 21px; height: 21px; }
+  .ic-btn.set { color: var(--blue); }
+  .ic-btn[aria-expanded="true"] { background: var(--blue-soft); color: var(--blue); }
+  .picker { margin: 12px 0 4px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .picker-top { display: flex; gap: 8px; margin-bottom: 8px; }
+  .picker-top input { flex: 1; min-width: 0; border: 0; outline: 0; background: var(--bg-2); border-radius: 8px; padding: 8px 10px; font-size: 15px; }
+  .pill { font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--bg-2); padding: 0 12px; border-radius: 8px; }
+  .pill[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); }
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 2px; max-height: 230px; overflow-y: auto; overscroll-behavior: contain; }
+  .ic-grid button { height: 42px; border-radius: 9px; display: grid; place-items: center; color: var(--ink); }
+  .ic-grid button:hover { background: var(--bg-2); }
+  .ic-grid button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .ic-grid .ico { width: 21px; height: 21px; }
+  .ic-note { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); padding: 8px 2px; }
+  /* Dates */
+  .date-field { display: inline-flex; align-items: center; gap: 4px; }
+  .prop .date-field input { width: 118px; text-align: center; font-variant-numeric: tabular-nums; }
+  .prop .date-field input.bad { box-shadow: inset 0 0 0 1.5px var(--red); }
+  .cal-btn { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--blue); }
+  .cal-btn svg { width: 20px; height: 20px; }
+  .cal-btn:hover, .cal-btn[aria-expanded="true"] { background: var(--blue-soft); }
+  .cal { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px 4px; }
+  .cal-head b { font-size: 16px; font-weight: 700; }
+  .cal-head button { width: 34px; height: 34px; border-radius: 8px; color: var(--blue); display: inline-grid; place-items: center; }
+  .cal-head button:hover { background: var(--bg-2); }
+  .cal-head svg { width: 18px; height: 18px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
+  .cal-grid .wd { font-size: 11px; font-weight: 600; color: var(--ink-3); padding: 0 0 6px; }
+  .cal-grid button { width: 38px; height: 38px; justify-self: center; border-radius: 50%; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .cal-grid button:hover:not(.on) { background: var(--bg-2); }
+  .cal-grid button.out { color: var(--ink-3); }
+  .cal-grid button.today { color: var(--blue); font-weight: 700; }
+  .cal-grid button.on { background: var(--blue); color: #fff; font-weight: 600; }
+  .cal .presets { margin-top: 10px; }
   .rate-meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 0; display: flex; align-items: center; gap: 6px; }
 
   /* ---------- Magic plus ---------- */
@@ -335,7 +379,17 @@
 
 <!-- Expense sheet -->
 <form class="sheet" id="sheet" autocomplete="off" aria-label="Expense">
-  <input class="field-title" id="fTitle" placeholder="What was it?" maxlength="80">
+  <div class="title-row">
+    <button type="button" class="ic-btn" id="fIconBtn" aria-label="Icon, picked automatically. Tap to choose." aria-expanded="false"></button>
+    <input class="field-title" id="fTitle" placeholder="What was it?" maxlength="80">
+  </div>
+  <div class="picker" id="iconPicker" hidden>
+    <div class="picker-top">
+      <input type="search" id="icSearch" placeholder="Search icons" aria-label="Search icons" autocomplete="off">
+      <button type="button" class="pill" id="icAuto" aria-pressed="true">Auto</button>
+    </div>
+    <div class="ic-grid" id="icGrid" role="group" aria-label="Icons"></div>
+  </div>
   <textarea class="notes" id="fNotes" rows="1" placeholder="Notes" maxlength="2000"></textarea>
   <div class="amount-row">
     <span class="cur" id="fCurSym">€</span>
@@ -355,8 +409,9 @@
     </div>
     <div class="prop">
       <label for="fDate">Date</label>
-      <input type="date" id="fDate">
+      <span class="date-field"><input type="text" id="fDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" aria-label="Date, day/month/year"><button type="button" class="cal-btn" data-cal="fDate" aria-label="Choose date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span>
     </div>
+    <div class="cal" id="fDateCal" hidden></div>
   </div>
 
   <div class="result" id="fResult"></div>
@@ -382,7 +437,8 @@
   <div class="props">
     <div class="block"><span class="lbl">Paid by</span><div class="chips" id="pFrom"></div></div>
     <div class="block"><span class="lbl">Paid to</span><div class="chips" id="pTo"></div></div>
-    <div class="prop"><label for="pDate">Date</label><input type="date" id="pDate"></div>
+    <div class="prop"><label for="pDate">Date</label><span class="date-field"><input type="text" id="pDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" aria-label="Date, day/month/year"><button type="button" class="cal-btn" data-cal="pDate" aria-label="Choose date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></div>
+    <div class="cal" id="pDateCal" hidden></div>
     <div class="prop"><label for="pNotes">Note</label><input type="text" class="wide" id="pNotes" maxlength="200" placeholder="MobilePay, cash…"></div>
   </div>
   <div class="result" id="pResult"></div>
@@ -684,6 +740,7 @@
       <button class="check" data-act="toggle" aria-label="${done ? 'Mark unsettled' : 'Mark settled'}">${CHECK}</button>
       <div class="main">
         <div class="head" data-act="edit">
+          ${ICONS ? `<span class="it-ic">${iconSVG(expIcon(e))}</span>` : ''}
           <span class="name">${esc(e.title || 'Untitled')}</span>
           <span class="total">${fmt(e.amount, e.currency)}</span>
         </div>
@@ -884,6 +941,185 @@
     $('#fSave').disabled = !Number.isFinite(amount) || !ids.length;
   }
 
+  // ---------- Icons (Lucide, ISC licence; see ICONS-LICENSE.txt) ----------
+  let ICONS = null;
+  const STOP = new Set('a an the and or of for to in on at with from by my our your new old some more extra misc og i på til med fra af en et den det de min vores'.split(' '));
+  function stems(w) {
+    const c = [w];
+    if (w.endsWith("'s")) c.push(w.slice(0, -2));
+    if (w.endsWith('ies')) c.push(w.slice(0, -3) + 'y');
+    if (w.endsWith('es')) c.push(w.slice(0, -2));
+    if (w.endsWith('s')) c.push(w.slice(0, -1));
+    return c;
+  }
+  const WEAK = new Set(['receipt', 'credit-card', 'file-text']);
+  const look = (map, w) => { for (const c of stems(w)) if (Object.hasOwn(map, c)) return map[c]; return null; };
+  // Picks an icon from the title. The purchase usually comes before "for/to/til"
+  // and is usually the last noun ("Dog bed" -> bed, "Bed for Chewie" -> bed).
+  function autoIcon(title) {
+    if (!ICONS || !title) return null;
+    const words = title.toLowerCase().match(/[\p{L}\p{N}&'+-]+/gu) || [];
+    const cut = words.findIndex((w, i) => i > 0 && (w === 'for' || w === 'til' || w === 'to'));
+    const groups = cut > 0 ? [words.slice(0, cut), words.slice(cut + 1)] : [words];
+    let weak = null;   // "bill", "fee", "card": only if nothing better turns up
+    for (const [map, min] of [[ICONS.h, 1], [ICONS.k, 3]]) {
+      for (const g of groups) {
+        const ws = g.filter(w => !STOP.has(w) && w.length >= min);
+        for (let i = ws.length - 1; i >= 0; i--) {
+          const n = look(map, ws[i]);
+          if (n && WEAK.has(n)) weak = weak || n;
+          else if (n) return n;
+        }
+      }
+    }
+    if (weak) return weak;
+    const last = words[words.length - 1];  // still typing: "Gro" -> groceries
+    if (last && last.length >= 3 && !STOP.has(last)) {
+      let best = null;
+      for (const k in ICONS.h) if (k.startsWith(last) && (!best || k.length < best.length)) best = k;
+      if (best) return ICONS.h[best];
+    }
+    return null;
+  }
+  const expIcon = (e) => (e.icon && ICONS && ICONS.i[e.icon]) ? e.icon : (autoIcon(e.title) || 'receipt');
+  function iconSVG(name) {
+    const inner = ICONS && ICONS.i[name];
+    return inner ? `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>` : '';
+  }
+  function loadIcons() {
+    fetch('icons.json').then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !d.i) return;
+      ICONS = d;
+      $('#icSearch').placeholder = `Search ${Object.keys(d.i).length.toLocaleString('en-GB')} icons`;
+      render();
+      updateIcon();
+    }).catch(() => {});
+  }
+  function updateIcon() {
+    const btn = $('#fIconBtn');
+    const name = form.icon || autoIcon($('#fTitle').value) || 'receipt';
+    btn.innerHTML = ICONS ? iconSVG(name) : '';
+    btn.classList.toggle('set', !!form.icon);
+    btn.setAttribute('aria-label', `Icon: ${name.replace(/-/g, ' ')}, ${form.icon ? 'chosen by you' : 'picked automatically'}. Tap to change.`);
+    btn.dataset.icon = name;
+    if (!$('#iconPicker').hidden) renderIconGrid();
+  }
+  function searchIcons(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return [...ICONS.c];
+    const out = new Set();
+    const auto = autoIcon(q); if (auto) out.add(auto);
+    const names = Object.keys(ICONS.i);
+    for (const n of names) if (n === q || n.startsWith(q)) out.add(n);
+    for (const map of [ICONS.h, ICONS.k]) for (const k in map) if (k.startsWith(q)) out.add(map[k]);
+    for (const n of names) if (n.includes(q)) out.add(n);
+    return [...out];
+  }
+  function renderIconGrid() {
+    if (!ICONS) { $('#icGrid').innerHTML = '<div class="ic-note">Loading icons…</div>'; return; }
+    const q = $('#icSearch').value;
+    const all = searchIcons(q);
+    const cur = form.icon || $('#fIconBtn').dataset.icon;
+    const list = all.slice(0, 240);
+    $('#icAuto').setAttribute('aria-pressed', !form.icon);
+    $('#icGrid').innerHTML = list.map(n => `<button type="button" data-ic="${esc(n)}" title="${esc(n.replace(/-/g, ' '))}" aria-label="${esc(n.replace(/-/g, ' '))}" aria-pressed="${n === cur}">${iconSVG(n)}</button>`).join('')
+      + (!all.length ? `<div class="ic-note">No icons for “${esc(q)}”.</div>` : all.length > list.length ? `<div class="ic-note">${all.length - list.length} more. Keep typing to narrow it down.</div>` : '');
+  }
+  $('#fIconBtn').addEventListener('click', () => {
+    const pk = $('#iconPicker');
+    const open = pk.hidden;
+    closePickers();
+    if (open) { pk.hidden = false; $('#fIconBtn').setAttribute('aria-expanded', 'true'); $('#icSearch').value = ''; renderIconGrid(); }
+  });
+  $('#icSearch').addEventListener('input', renderIconGrid);
+  $('#icSearch').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const b = $('#icGrid [data-ic]'); if (b) b.click(); } });
+  $('#icGrid').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-ic]'); if (!b) return;
+    form.icon = b.dataset.ic;
+    closePickers(); updateIcon();
+  });
+  $('#icAuto').addEventListener('click', () => { form.icon = ''; closePickers(); updateIcon(); });
+
+  // ---------- Dates: dd/mm/yyyy with a Monday-first calendar ----------
+  const DATES = {};       // input id -> ISO yyyy-mm-dd
+  const CALVIEW = {};     // input id -> 'yyyy-mm' shown in the calendar
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const toUK = (iso) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+  function parseUK(str) {
+    const t = str.trim();
+    const m = t.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2}|\d{4})$/) || t.match(/^(\d{2})(\d{2})(\d{4})$/);
+    if (!m) return null;
+    let [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (y < 100) y += 2000;
+    const dt = new Date(y, mo - 1, d, 12);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return isoOf(dt);
+  }
+  function setDate(id, iso) {
+    DATES[id] = iso;
+    const el = $('#' + id);
+    el.value = toUK(iso);
+    el.classList.remove('bad');
+    CALVIEW[id] = iso.slice(0, 7);
+    if (!$('#' + id + 'Cal').hidden) renderCal(id);
+  }
+  const getDate = (id) => DATES[id] || todayISO();
+  function renderCal(id) {
+    const [y, m] = CALVIEW[id].split('-').map(Number);
+    const first = new Date(y, m - 1, 1, 12);
+    const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));   // back to Monday
+    const today = todayISO(), sel = getDate(id);
+    let cells = 'MTWTFSS'.split('').map((c, i) => `<span class="wd" aria-hidden="true">${c}</span>`).join('');
+    const d = new Date(start);
+    for (let i = 0; i < 42; i++) {
+      const iso = isoOf(d);
+      if (i === 35 && d.getMonth() !== m - 1) break;   // skip a 6th row that's all next month
+      const cls = [d.getMonth() !== m - 1 ? 'out' : '', iso === today ? 'today' : '', iso === sel ? 'on' : ''].join(' ').trim();
+      cells += `<button type="button" data-iso="${iso}" class="${cls}" aria-label="${WD[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}" aria-pressed="${iso === sel}">${d.getDate()}</button>`;
+      d.setDate(d.getDate() + 1);
+    }
+    const y1 = new Date(today + 'T12:00'); y1.setDate(y1.getDate() - 1);
+    const chev = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+    $('#' + id + 'Cal').innerHTML = `<div class="cal-head"><b>${MONTHS[m - 1]} ${y}</b><span>
+        <button type="button" data-nav="-1" aria-label="Previous month">${chev('M15 5l-7 7 7 7')}</button>
+        <button type="button" data-nav="1" aria-label="Next month">${chev('M9 5l7 7-7 7')}</button></span></div>
+      <div class="cal-grid">${cells}</div>
+      <div class="presets"><button type="button" data-iso="${today}">Today</button><button type="button" data-iso="${isoOf(y1)}">Yesterday</button></div>`;
+  }
+  function closePickers() {
+    for (const c of $$('.cal')) c.hidden = true;
+    for (const b of $$('.cal-btn')) b.setAttribute('aria-expanded', 'false');
+    $('#iconPicker').hidden = true;
+    $('#fIconBtn').setAttribute('aria-expanded', 'false');
+  }
+  for (const id of ['fDate', 'pDate']) {
+    const el = $('#' + id), cal = $('#' + id + 'Cal'), btn = $(`[data-cal="${id}"]`);
+    el.addEventListener('input', (ev) => {
+      // Type 13122026 or 13/12/2026; slashes are added as you go.
+      if (!(ev.inputType || '').startsWith('delete') && /^\d{2}$|^\d{2}\/\d{2}$/.test(el.value)) el.value += '/';
+      const iso = parseUK(el.value);
+      el.classList.toggle('bad', !iso && el.value.length >= 8);
+      if (iso) { DATES[id] = iso; CALVIEW[id] = iso.slice(0, 7); if (!cal.hidden) renderCal(id); }
+    });
+    el.addEventListener('blur', () => setDate(id, parseUK(el.value) || getDate(id)));
+    btn.addEventListener('click', () => {
+      const open = cal.hidden;
+      closePickers();
+      if (open) { CALVIEW[id] = getDate(id).slice(0, 7); renderCal(id); cal.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+    });
+    cal.addEventListener('click', (ev) => {
+      const nav = ev.target.closest('[data-nav]');
+      if (nav) {
+        const [y, m] = CALVIEW[id].split('-').map(Number);
+        const d = new Date(y, m - 1 + Number(nav.dataset.nav), 1, 12);
+        CALVIEW[id] = isoOf(d).slice(0, 7); renderCal(id); return;
+      }
+      const day = ev.target.closest('[data-iso]');
+      if (day) { setDate(id, day.dataset.iso); closePickers(); }
+    });
+  }
+
   function autosize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 
   function openExpense(e) {
@@ -891,7 +1127,10 @@
     $('#fTitle').value = e ? e.title : '';
     $('#fNotes').value = e ? (e.notes || '') : '';
     $('#fAmount').value = e ? String(e.amount) : '';
-    $('#fDate').value = e ? e.date : todayISO();
+    setDate('fDate', e ? e.date : todayISO());
+    form.icon = e ? (e.icon || '') : '';
+    closePickers();
+    updateIcon();
     const ids = state.people.map(p => p.id);
     if (e) {
       form.currency = e.currency;
@@ -927,6 +1166,7 @@
   $('#addBtn').addEventListener('click', () => openExpense());
   $('#fCancel').addEventListener('click', hide);
   $('#fAmount').addEventListener('input', updateForm);
+  $('#fTitle').addEventListener('input', updateIcon);
   $('#fNotes').addEventListener('input', (ev) => autosize(ev.target));
   $('#fSplit').addEventListener('input', (ev) => { if (ev.target.id === 'fRatio') updateForm(); });
   $('#fSplit').addEventListener('click', (ev) => {
@@ -969,7 +1209,8 @@
       notes: $('#fNotes').value.trim(),
       amount: round2(amount),
       currency: form.currency,
-      date: $('#fDate').value || todayISO(),
+      date: getDate('fDate'),
+      icon: form.icon || '',
       payer: form.payer,
       shares,
       // keep settle state only for people still owing
@@ -1070,7 +1311,8 @@
   function openPay(p) {
     payEditing = p || null;
     $('#pHeading').textContent = p ? 'Payment' : 'Settle up';
-    $('#pDate').value = p ? p.date : todayISO();
+    setDate('pDate', p ? p.date : todayISO());
+    closePickers();
     $('#pNotes').value = p ? (p.notes || '') : '';
     $('#pSave').textContent = p ? 'Save' : 'Record payment';
     $('#pDelete').hidden = !p;
@@ -1126,7 +1368,7 @@
     const amount = parseAmount($('#pAmount').value);
     if (!Number.isFinite(amount) || !pay.from || !pay.to || pay.from === pay.to) return;
     const p = payEditing ? { ...payEditing } : { id: uid(), createdAt: Date.now(), settled: false };
-    Object.assign(p, { from: pay.from, to: pay.to, amount: round2(amount), currency: pay.currency, date: $('#pDate').value || todayISO(), notes: $('#pNotes').value.trim() });
+    Object.assign(p, { from: pay.from, to: pay.to, amount: round2(amount), currency: pay.currency, date: getDate('pDate'), notes: $('#pNotes').value.trim() });
     upsertPay(p);
     hide();
     if (!p.settled && !archiveIfSquare() && !payEditing) {
@@ -1258,6 +1500,7 @@
   loadLocal();
   render();
   pull();
+  loadIcons();
   setInterval(() => { if (!openSheet && document.visibilityState === 'visible') pull(); }, 15000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
 })();

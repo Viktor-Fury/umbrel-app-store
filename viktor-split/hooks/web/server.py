@@ -17,6 +17,8 @@ import json
 import os
 import re
 import tempfile
+import gzip
+import hashlib
 import threading
 import time
 import urllib.request
@@ -30,11 +32,13 @@ PORT = int(os.environ.get("PORT", "3000"))
 LOCK = threading.Lock()
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+ICON_RE = re.compile(r"^[a-z0-9-]{1,64}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/icon.png": ("icon.png", "image/png"),
+    "/icons.json": ("icons.json", "application/json"),
 }
 CURRENCIES = ("EUR", "DKK", "GBP", "USD")
 DEFAULT_RATES = {"DKK": 7.46, "GBP": 0.84, "USD": 1.08}
@@ -130,6 +134,7 @@ def clean_expense(e, eid):
         "date": e["date"],
         "payer": e["payer"],
         "shares": shares,
+        "icon": str(e.get("icon") or "") if ICON_RE.match(str(e.get("icon") or "")) else "",
         "settled": {str(k): bool(v) for k, v in settled.items() if ID_RE.match(str(k))},
         "createdAt": e.get("createdAt"),
         "updatedAt": e.get("updatedAt"),
@@ -180,8 +185,25 @@ def clean_people(body):
     return out
 
 
+_STATIC_CACHE = {}
+
+
+def static_file(f):
+    """(raw bytes, gzipped bytes or None, etag), cached until the file changes."""
+    st = f.stat()
+    key = (str(f), st.st_mtime_ns, st.st_size)
+    hit = _STATIC_CACHE.get(str(f))
+    if hit and hit[0] == key:
+        return hit[1]
+    raw = f.read_bytes()
+    packed = gzip.compress(raw, 6) if f.suffix in (".html", ".json") else None
+    etag = '"' + hashlib.sha1(raw).hexdigest()[:16] + '"'
+    _STATIC_CACHE[str(f)] = (key, (raw, packed, etag))
+    return raw, packed, etag
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.3"
+    server_version = "Split/1.4"
 
     def log_message(self, fmt, *args):
         pass
@@ -222,10 +244,21 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
-        body = f.read_bytes()
+        raw, packed, etag = static_file(f)
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.end_headers()
+            return
+        gz = packed is not None and "gzip" in (self.headers.get("Accept-Encoding") or "")
+        body = packed if gz else raw
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("ETag", etag)
+        self.send_header("Vary", "Accept-Encoding")
+        if gz:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
