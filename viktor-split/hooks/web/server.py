@@ -9,6 +9,8 @@ Serves index.html and a JSON API backed by a single file.
   DELETE /api/payments/<id>    -> delete one payment
   PUT    /api/people           -> replace the people list
   PUT    /api/settings         -> replace shared settings
+Live EUR-based rates (ECB via Frankfurter, fallback open.er-api.com) are fetched
+hourly into DATA_DIR/rates.json and returned in /api/state as "live".
 Env: PORT (default 3000), DATA_DIR (default ./data)
 """
 import json
@@ -16,6 +18,8 @@ import os
 import re
 import tempfile
 import threading
+import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -32,16 +36,24 @@ STATIC = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/icon.png": ("icon.png", "image/png"),
 }
+CURRENCIES = ("EUR", "DKK", "GBP", "USD")
+DEFAULT_RATES = {"DKK": 7.46, "GBP": 0.84, "USD": 1.08}
+RATES_FILE = DATA_DIR / "rates.json"
 DEFAULT_COLORS = ["#2f7bf6", "#e5609b", "#34a36b", "#ef8a2f", "#8b5cf6", "#14a3b8"]
 
 
 def migrate(state):
     """v1 (two people, payer a/b, ratio) -> v2 (people list, shares, per-person settled)."""
     if state.get("version") == 2:
+        changed = False
         if "payments" not in state:
             state["payments"] = []
-            return state, True
-        return state, False
+            changed = True
+        st = state.get("settings") or {}
+        if "rates" not in st:
+            state["settings"] = {"auto": True, "rates": {**DEFAULT_RATES, "DKK": float(st.get("rate", 7.46))}}
+            changed = True
+        return state, changed
     s = state.get("settings") or {}
     people = [
         {"id": "a", "name": s.get("nameA") or "V", "color": DEFAULT_COLORS[0]},
@@ -65,7 +77,7 @@ def migrate(state):
             "createdAt": e.get("createdAt"),
             "updatedAt": e.get("updatedAt"),
         })
-    settings = {"rate": s.get("rate", 7.46)}
+    settings = {"auto": True, "rates": {**DEFAULT_RATES, "DKK": float(s.get("rate", 7.46))}}
     return {"version": 2, "people": people, "expenses": expenses, "payments": [], "settings": settings}, True
 
 
@@ -94,7 +106,7 @@ def clean_expense(e, eid):
     amount = float(e["amount"])
     if amount <= 0:
         raise ValueError("bad amount")
-    if e.get("currency") not in ("EUR", "DKK"):
+    if e.get("currency") not in CURRENCIES:
         raise ValueError("bad currency")
     if not ID_RE.match(str(e.get("payer", ""))):
         raise ValueError("bad payer")
@@ -130,7 +142,7 @@ def clean_payment(p, pid):
     amount = float(p["amount"])
     if amount <= 0:
         raise ValueError("bad amount")
-    if p.get("currency") not in ("EUR", "DKK"):
+    if p.get("currency") not in CURRENCIES:
         raise ValueError("bad currency")
     frm, to = str(p.get("from", "")), str(p.get("to", ""))
     if not ID_RE.match(frm) or not ID_RE.match(to) or frm == to:
@@ -169,7 +181,7 @@ def clean_people(body):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.2"
+    server_version = "Split/1.3"
 
     def log_message(self, fmt, *args):
         pass
@@ -200,7 +212,9 @@ class Handler(BaseHTTPRequestHandler):
         if kind == "api":
             if p == "state":
                 with LOCK:
-                    return self.send_json(load())
+                    st = load()
+                st["live"] = LIVE.get("rates")
+                return self.send_json(st)
             return self.send_json({"error": "not found"}, 404)
         name, ctype = STATIC.get(p, (None, None))
         f = ROOT / name if name else None
@@ -225,12 +239,13 @@ class Handler(BaseHTTPRequestHandler):
             if p == "settings":
                 if not isinstance(body, dict):
                     raise ValueError("settings must be an object")
-                rate = float(body.get("rate", 7.46))
-                if rate <= 0:
+                raw = body.get("rates") or {}
+                rates = {c: float(raw.get(c, DEFAULT_RATES[c])) for c in DEFAULT_RATES}
+                if any(v <= 0 for v in rates.values()):
                     raise ValueError("bad rate")
                 with LOCK:
                     s = load()
-                    s["settings"] = {"rate": rate}
+                    s["settings"] = {"auto": bool(body.get("auto", True)), "rates": rates}
                     save(s)
                 return self.send_json({"ok": True})
             if p == "people":
@@ -265,6 +280,48 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json({"ok": True})
 
 
+# ---------- Live rates ----------
+LIVE = {}
+
+
+def _get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Split/1.3 (Umbrel)"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read())
+
+
+def fetch_rates():
+    syms = ",".join(DEFAULT_RATES)
+    try:
+        d = _get(f"https://api.frankfurter.dev/v1/latest?base=EUR&symbols={syms}")
+        rates, date, source = d["rates"], d["date"], "European Central Bank"
+    except Exception:
+        d = _get("https://open.er-api.com/v6/latest/EUR")
+        rates = {c: d["rates"][c] for c in DEFAULT_RATES}
+        date = time.strftime("%Y-%m-%d", time.gmtime(d["time_last_update_unix"]))
+        source = "ExchangeRate-API"
+    rates = {c: float(rates[c]) for c in DEFAULT_RATES}
+    return {"base": "EUR", "rates": rates, "date": date, "source": source, "fetchedAt": int(time.time())}
+
+
+def rates_loop():
+    try:
+        LIVE["rates"] = json.loads(RATES_FILE.read_text())
+    except (OSError, ValueError):
+        pass
+    while True:
+        try:
+            LIVE["rates"] = fetch_rates()
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            RATES_FILE.write_text(json.dumps(LIVE["rates"]))
+            wait = 3600
+        except Exception as ex:  # offline: keep the last known rates
+            print(f"rates fetch failed: {ex}", flush=True)
+            wait = 600
+        time.sleep(wait)
+
+
 if __name__ == "__main__":
+    threading.Thread(target=rates_loop, daemon=True).start()
     print(f"Split listening on :{PORT}, data in {DATA_FILE}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

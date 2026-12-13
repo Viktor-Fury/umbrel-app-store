@@ -2,13 +2,13 @@ manifestVersion: 1
 id: viktor-split
 category: finance
 name: Split
-version: "1.2.0"
-tagline: Shared expenses in EUR and DKK, for two or more people
+version: "1.3.0"
+tagline: Shared expenses in EUR, DKK, GBP and USD with live rates
 icon: https://raw.githubusercontent.com/Viktor-Fury/umbrel-app-store/main/viktor-split/hooks/web/icon.png
 description: >-
   Log what you paid for, choose who it was for, and see who owes whom. Two
   people split with a slider; three or more split by shares. Expenses can be
-  in EUR or DKK. Balances are combined at a rate you set and reduced to the
+  in EUR, DKK, GBP or USD. Balances are combined at live ECB rates and reduced to the
   fewest payments.
 
 
@@ -16,10 +16,9 @@ description: >-
   without an Umbrel account. Open it only over your home network or Tailscale.
   On iPhone, use Share, then Add to Home Screen, to use it like an app.
 releaseNotes: >-
-  Settle up now records a payment of any amount, so part payments work: if
-  someone owes 200 and pays 100, the balance shows they still owe 100. Payments
-  appear in the list and can be edited or deleted. When everyone is square,
-  open items move to the Logbook automatically.
+  GBP and USD join EUR and DKK. Balances use live European Central Bank rates,
+  checked hourly, with your own rates as an option in Settings. The Logbook
+  moved to an icon in the top right, with a count of settled items.
 developer: Viktor Simonic
 website: https://github.com/Viktor-Fury/umbrel-app-store
 dependencies: []

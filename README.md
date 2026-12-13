@@ -7,7 +7,7 @@ A personal community app store for [umbrelOS](https://umbrel.com). It packages s
 | App | Version | Port | Upstream |
 | --- | --- | --- | --- |
 | BookOrbit | 3.11.0 | 2666 | [bookorbit/bookorbit](https://github.com/bookorbit/bookorbit) |
-| Split | 1.2.0 | 2668 | This repo (`viktor-split/hooks/web`) |
+| Split | 1.3.0 | 2668 | This repo (`viktor-split/hooks/web`) |
 
 ## Add this store to your Umbrel
 
@@ -56,7 +56,7 @@ Bump the image tag in `viktor-bookorbit/docker-compose.yml` and `version` in `vi
 
 ## Split
 
-Shared expenses in EUR and DKK for two or more people: log what you paid, add notes, choose who it was for (slider for two, shares for more), see who owes whom.
+Shared expenses in EUR, DKK, GBP and USD (live ECB rates) for two or more people: log what you paid, add notes, choose who it was for (slider for two, shares for more), see who owes whom.
 
 - The app is a single stdlib Python script and one HTML file in `viktor-split/hooks/web`, run on the stock `python:3.13-alpine` image (pinned by digest).
 - Data is one JSON file at `app-data/viktor-split/data/split.json`.

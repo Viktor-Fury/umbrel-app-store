@@ -112,6 +112,8 @@
   .seg button { padding: 5px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: background .15s, color .15s; }
   .seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 
+  .balance .seg button { padding: 5px 10px; }
+  .balance .row { flex-wrap: nowrap; }
   .link-btn { color: var(--blue); font-size: 15px; font-weight: 600; padding: 6px 2px; }
   .link-btn:disabled { color: var(--ink-3); cursor: default; }
 
@@ -157,10 +159,23 @@
   .empty { margin: 56px 0 0 36px; color: var(--ink-2); font-size: 15px; }
   .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; font-weight: 600; }
 
-  .logbook-toggle { display: flex; align-items: center; gap: 10px; margin: 34px 0 0; padding: 8px 0 8px 2px; color: var(--ink-2); font-size: 15px; font-weight: 600; }
-  .logbook-toggle svg { width: 22px; height: 22px; color: var(--green); }
-  .logbook-toggle .chev { width: 14px; height: 14px; color: var(--ink-3); transition: transform .2s; }
-  .logbook-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .icon-btn { position: relative; }
+  .icon-btn.log { color: var(--green); }
+  .icon-btn[aria-pressed="true"] { background: var(--bg-2); }
+  .badge { position: absolute; top: 3px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+  .back { display: inline-flex; align-items: center; gap: 2px; color: var(--blue); font-size: 15px; font-weight: 500; margin: 0 0 4px -4px; }
+  .back svg { width: 18px; height: 18px; }
+  .log-glyph { color: var(--green); }
+  .log-sum { color: var(--ink-2); font-size: 15px; padding: 10px 0 4px 36px; }
+  .cur-row { display: flex; justify-content: flex-end; margin: -2px 0 4px; }
+  .switch { position: relative; width: 51px; height: 31px; flex: none; }
+  .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 16px; background: var(--line); transition: background .2s; }
+  .switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); transition: transform .2s; }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { transform: translateX(20px); }
+  .prop input:disabled { color: var(--ink-2); opacity: 1; -webkit-text-fill-color: var(--ink-2); }
+  .rate-meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 0; display: flex; align-items: center; gap: 6px; }
 
   /* ---------- Magic plus ---------- */
   .fab {
@@ -273,12 +288,21 @@
 </head>
 <body>
 <main class="app">
+  <button class="back" id="backBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Split</button>
   <div class="top">
-    <h1 class="title">
+    <h1 class="title" id="mainTitle">
       <svg class="glyph" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="var(--blue)"/><path d="M13 5.5v15" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M13 7.5a5.5 5.5 0 0 0 0 11" fill="#fff"/></svg>
       Split
     </h1>
+    <h1 class="title" id="logTitle" hidden>
+      <svg class="glyph log-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="3.5" fill="currentColor"/><path d="M7.8 12.2l2.8 2.8 5.6-5.8" stroke="#fff"/></svg>
+      Logbook
+    </h1>
     <div class="top-actions">
+      <button class="icon-btn log" id="logBtn" aria-label="Logbook" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>
+        <span class="badge" id="logBadge" hidden></span>
+      </button>
       <button class="icon-btn" id="peopleBtn" aria-label="People">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.2.1 3.9 1.6 4.4 4.2"/></svg>
       </button>
@@ -294,22 +318,13 @@
     <div class="transfers" id="balList"></div>
     <div class="sub" id="balSub"></div>
     <div class="row">
-      <div class="seg" role="group" aria-label="Display currency" id="dispSeg">
-        <button data-cur="EUR" aria-pressed="true">EUR</button>
-        <button data-cur="DKK" aria-pressed="false">DKK</button>
-      </div>
+      <div class="seg" role="group" aria-label="Display currency" id="dispSeg"></div>
       <button class="link-btn" id="settleBtn">Settle up</button>
     </div>
   </section>
 
+  <div class="log-sum" id="logSum" hidden></div>
   <div id="list"></div>
-
-  <button class="logbook-toggle" id="logToggle" aria-expanded="false" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>
-    <span id="logLabel">Logbook</span>
-    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-  </button>
-  <div id="logbook" hidden></div>
 </main>
 
 <button class="fab" id="addBtn" aria-label="Add expense">
@@ -325,11 +340,8 @@
   <div class="amount-row">
     <span class="cur" id="fCurSym">€</span>
     <input id="fAmount" inputmode="decimal" placeholder="0.00" aria-label="Amount">
-    <div class="seg" role="group" aria-label="Currency" id="fCurSeg">
-      <button type="button" data-cur="EUR" aria-pressed="true">EUR</button>
-      <button type="button" data-cur="DKK" aria-pressed="false">DKK</button>
-    </div>
   </div>
+  <div class="cur-row"><div class="seg" role="group" aria-label="Currency" id="fCurSeg"></div></div>
 
   <div class="props">
     <div class="block">
@@ -365,11 +377,8 @@
   <div class="amount-row">
     <span class="cur" id="pCurSym">€</span>
     <input id="pAmount" inputmode="decimal" placeholder="0.00" aria-label="Amount paid">
-    <div class="seg" role="group" aria-label="Currency" id="pCurSeg">
-      <button type="button" data-cur="EUR" aria-pressed="true">EUR</button>
-      <button type="button" data-cur="DKK" aria-pressed="false">DKK</button>
-    </div>
   </div>
+  <div class="cur-row"><div class="seg" role="group" aria-label="Currency" id="pCurSeg"></div></div>
   <div class="props">
     <div class="block"><span class="lbl">Paid by</span><div class="chips" id="pFrom"></div></div>
     <div class="block"><span class="lbl">Paid to</span><div class="chips" id="pTo"></div></div>
@@ -405,10 +414,14 @@
 <form class="sheet" id="settings" autocomplete="off" aria-label="Settings">
   <h2>Settings</h2>
   <div class="props">
-    <div class="prop"><label for="sRate">1 EUR in DKK</label><input type="number" id="sRate" step="0.0001" min="0"></div>
+    <div class="prop"><label for="sAuto">Live exchange rates</label><span class="switch"><input type="checkbox" id="sAuto"><span></span></span></div>
+    <div class="prop"><label for="sDKK">1 EUR in DKK</label><input type="number" id="sDKK" step="0.0001" min="0"></div>
+    <div class="prop"><label for="sGBP">1 EUR in GBP</label><input type="number" id="sGBP" step="0.0001" min="0"></div>
+    <div class="prop"><label for="sUSD">1 EUR in USD</label><input type="number" id="sUSD" step="0.0001" min="0"></div>
   </div>
+  <p class="rate-meta" id="rateMeta"></p>
   <p class="note-text"><span class="sync"><span class="dot" id="syncDot"></span><span id="syncText">This device only</span></span></p>
-  <p class="note-text">Each expense keeps its own currency. The rate is only used to combine EUR and DKK into one balance.</p>
+  <p class="note-text">Each expense keeps its own currency. Rates are only used to combine currencies into one balance, at today’s rate. Live rates are the European Central Bank reference rates, published once each working day around 16:00 CET. Turn them off to use your own.</p>
   <div class="actions">
     <span></span>
     <button type="submit" class="btn">Done</button>
@@ -425,7 +438,8 @@
   const LS_KEY = 'split.v2';
   const COLORS = ['#2f7bf6', '#e5609b', '#34a36b', '#ef8a2f', '#8b5cf6', '#14a3b8', '#e5484d', '#c99a06'];
   const DEFAULT_PEOPLE = [{ id: 'a', name: 'V', color: COLORS[0] }, { id: 'b', name: 'Sandrina', color: COLORS[1] }];
-  let state = { version: 2, people: DEFAULT_PEOPLE.map(p => ({ ...p })), expenses: [], payments: [], settings: { rate: 7.46 } };
+  let state = { version: 2, people: DEFAULT_PEOPLE.map(p => ({ ...p })), expenses: [], payments: [], settings: { auto: true, rates: { DKK: 7.46, GBP: 0.84, USD: 1.08 } }, live: null };
+  const CURS = ['EUR', 'DKK', 'GBP', 'USD'];
   let display = localStorage.getItem('split.display') || 'EUR';
   let remote = false;
 
@@ -449,7 +463,7 @@
         createdAt: e.createdAt, updatedAt: e.updatedAt,
       })),
       payments: [],
-      settings: { rate: st.rate || 7.46 },
+      settings: { auto: true, rates: { DKK: st.rate || 7.46, GBP: 0.84, USD: 1.08 } },
     };
   }
 
@@ -466,8 +480,15 @@
       people: s.people && s.people.length ? s.people : DEFAULT_PEOPLE.map(p => ({ ...p })),
       expenses: s.expenses || [],
       payments: s.payments || [],
-      settings: { rate: 7.46, ...(s.settings || {}) },
+      settings: normSettings(s.settings),
+      live: s.live || null,
     };
+  }
+  function normSettings(st) {
+    st = st || {};
+    const rates = { DKK: 7.46, GBP: 0.84, USD: 1.08, ...(st.rates || {}) };
+    if (!st.rates && st.rate) rates.DKK = st.rate;
+    return { auto: st.auto !== false, rates };
   }
   function saveLocal() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 
@@ -538,10 +559,21 @@
   const used = (id) => state.expenses.some(e => e.payer === id || (e.shares && id in e.shares)) || state.payments.some(p => p.from === id || p.to === id);
 
   // ---------- Money ----------
-  const SYM = { EUR: '€', DKK: 'kr' };
+  const SYM = { EUR: '€', DKK: 'kr', GBP: '£', USD: '$' };
   function fmt(n, cur) {
     const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return cur === 'EUR' ? '€' + s : s + ' kr';
+    return cur === 'DKK' ? s + ' kr' : (SYM[cur] || '') + s;
+  }
+  const liveOn = () => state.settings.auto && state.live && state.live.rates;
+  // Units per 1 EUR for each currency.
+  function R() { return { EUR: 1, ...state.settings.rates, ...(liveOn() ? state.live.rates : {}) }; }
+  function segHTML(sel) { return CURS.map(c => `<button type="button" data-cur="${c}" aria-pressed="${c === sel}">${c}</button>`).join(''); }
+  function rateNote() {
+    if (liveOn()) {
+      const d = new Date(state.live.date + 'T12:00');
+      return `Converted at ECB rates from ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+    }
+    return 'Converted at your own rates';
   }
   function parseAmount(v) {
     if (!v) return NaN;
@@ -562,9 +594,9 @@
   }
   const isDone = (e) => debts(e).every(d => e.settled && e.settled[d.id]);
   function convert(n, cur) {
-    const r = Number(state.settings.rate) || 7.46;
     if (cur === display) return n;
-    return display === 'DKK' ? n * r : n / r;
+    const r = R();
+    return n / (r[cur] || 1) * (r[display] || 1);
   }
   // Net per person in display currency, from unsettled debts minus open payments.
   // Positive = is owed. `extra` lets the settle sheet preview a payment.
@@ -588,7 +620,7 @@
     return { net, curs };
   }
   // Within a cent (EUR) of zero for everyone.
-  const allSquare = (net) => Object.values(net).every(v => Math.abs(v) < (display === 'DKK' ? 0.08 : 0.011));
+  const allSquare = (net) => Object.values(net).every(v => Math.abs(v) < 0.011 * (R()[display] || 1));
   // Fewest payments to settle everything (greedy).
   function transfers(net) {
     const cred = [], debt = [];
@@ -704,7 +736,8 @@
   let logOpen = false;
 
   function render() {
-    $$('#dispSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === display));
+    if (!CURS.includes(display)) display = 'EUR';
+    $('#dispSeg').innerHTML = segHTML(display);
 
     const sorted = [...state.expenses, ...state.payments].sort((x, y) => y.date.localeCompare(x.date) || (y.createdAt || 0) - (x.createdAt || 0));
     const closed = (r) => r.from ? !!r.settled : isDone(r);
@@ -727,17 +760,26 @@
       big.hidden = true;
       list.innerHTML = tr.map(t => `<div class="transfer">${chip({ id: t.from })}${ARROW}${chip({ id: t.to })}<span class="val">${fmt(t.amount, display)}</span></div>`).join('');
     }
-    sub.textContent = tr.length && (curs.size > 1 || !curs.has(display)) ? `EUR and DKK combined at ${state.settings.rate} DKK/EUR` : '';
+    sub.textContent = tr.length && (curs.size > 1 || !curs.has(display)) ? rateNote() : '';
     $('#settleBtn').disabled = tr.length === 0;
 
     // Lists
-    $('#list').innerHTML = open.length ? groupHTML(open)
-      : `<div class="empty"><b>${done.length ? 'Nothing open' : 'No expenses yet'}</b>Tap + to log something you paid for.</div>`;
-    $('#logToggle').hidden = done.length === 0;
-    $('#logLabel').textContent = `Logbook · ${done.length}`;
-    $('#logToggle').setAttribute('aria-expanded', logOpen);
-    $('#logbook').hidden = !logOpen;
-    $('#logbook').innerHTML = logOpen ? groupHTML(done) : '';
+    $('#logBadge').hidden = !done.length;
+    $('#logBadge').textContent = done.length > 99 ? '99+' : done.length;
+    $('#logBtn').setAttribute('aria-pressed', logOpen);
+    $('#logBtn').setAttribute('aria-label', `Logbook, ${done.length} item${done.length === 1 ? '' : 's'}`);
+    for (const el of ['#mainTitle', '.balance', '#addBtn']) $(el).hidden = logOpen;
+    for (const el of ['#logTitle', '#backBtn', '#logSum']) $(el).hidden = !logOpen;
+    if (logOpen) {
+      const spent = done.filter(r => !r.from).reduce((a, e) => a + convert(e.amount, e.currency), 0);
+      const n = done.filter(r => !r.from).length;
+      $('#logSum').textContent = done.length ? `${n} settled expense${n === 1 ? '' : 's'} · ${fmt(spent, display)} total` : '';
+      $('#list').innerHTML = done.length ? groupHTML(done)
+        : `<div class="empty"><b>Nothing here yet</b>Settled expenses and payments end up here.</div>`;
+    } else {
+      $('#list').innerHTML = open.length ? groupHTML(open)
+        : `<div class="empty"><b>${done.length ? 'Nothing open' : 'No expenses yet'}</b>Tap + to log something you paid for.</div>`;
+    }
     setSync();
   }
 
@@ -871,7 +913,8 @@
       form.shares = Object.fromEntries(parts.map(id => [id, 1]));
       form.ratio = 50;
     }
-    $$('#fCurSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === form.currency));
+    if (!CURS.includes(form.currency)) form.currency = 'EUR';
+    $('#fCurSeg').innerHTML = segHTML(form.currency);
     $('#fSave').textContent = e ? 'Save' : 'Add expense';
     $('#fDelete').hidden = !e;
     $('#fCancel').hidden = !!e;
@@ -899,7 +942,7 @@
   $('#fCurSeg').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     form.currency = b.dataset.cur;
-    $$('#fCurSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#fCurSeg').innerHTML = segHTML(form.currency);
     updateForm();
   });
   $('#fPayer').addEventListener('click', (ev) => {
@@ -978,8 +1021,9 @@
     } else openExpense(e);
   }
   $('#list').addEventListener('click', onListClick);
-  $('#logbook').addEventListener('click', onListClick);
-  $('#logToggle').addEventListener('click', () => { logOpen = !logOpen; render(); });
+  const setLog = (on) => { logOpen = on; render(); window.scrollTo(0, 0); };
+  $('#logBtn').addEventListener('click', () => setLog(!logOpen));
+  $('#backBtn').addEventListener('click', () => setLog(false));
 
   // ---------- Settle up (payments, full or partial) ----------
   let payEditing = null;
@@ -992,7 +1036,7 @@
       chip({ id: p.id, tag: 'button', cls: 'lg ' + (p.id === sel ? 'payer' : 'off'), attrs: `data-pid="${esc(p.id)}" aria-pressed="${p.id === sel}"` })).join('');
     $('#pFrom').innerHTML = chipsFor(pay.from);
     $('#pTo').innerHTML = chipsFor(pay.to);
-    $$('#pCurSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === pay.currency));
+    $('#pCurSeg').innerHTML = segHTML(pay.currency);
     $('#pCurSym').textContent = SYM[pay.currency];
     updatePay();
   }
@@ -1166,18 +1210,46 @@
   $('#peopleSheet').addEventListener('submit', (ev) => { ev.preventDefault(); hide(); });
 
   // ---------- Settings ----------
+  const RATE_CURS = ['DKK', 'GBP', 'USD'];
+  function fillRates() {
+    const auto = $('#sAuto').checked;
+    const useLive = auto && state.live && state.live.rates;
+    const src = useLive ? state.live.rates : state.settings.rates;
+    for (const c of RATE_CURS) { const el = $('#s' + c); el.value = src[c]; el.disabled = !!useLive; }
+    const m = $('#rateMeta');
+    if (useLive) {
+      const d = new Date(state.live.date + 'T12:00');
+      const t = new Date(state.live.fetchedAt * 1000);
+      m.innerHTML = `<span class="dot ok"></span>${esc(state.live.source)} rate from ${d.getDate()} ${MONTHS[d.getMonth()]} · checked ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    } else if (auto) {
+      m.innerHTML = '<span class="dot"></span>Can’t reach the rate service right now. Using the rates below.';
+    } else m.innerHTML = '<span class="dot"></span>Using your own rates.';
+  }
   $('#settingsBtn').addEventListener('click', () => {
-    $('#sRate').value = state.settings.rate;
+    $('#sAuto').checked = state.settings.auto;
+    fillRates();
     setSync();
     show($('#settings'));
   });
+  $('#sAuto').addEventListener('change', () => {
+    // Switching off starts from the latest live numbers.
+    if (!$('#sAuto').checked && state.live && state.live.rates) {
+      for (const c of RATE_CURS) $('#s' + c).value = state.live.rates[c];
+      $('#sAuto').checked = false;
+      for (const c of RATE_CURS) $('#s' + c).disabled = false;
+      $('#rateMeta').innerHTML = '<span class="dot"></span>Using your own rates.';
+    } else fillRates();
+  });
   $('#settings').addEventListener('submit', (ev) => {
     ev.preventDefault();
-    const rate = parseFloat($('#sRate').value);
-    if (rate > 0 && rate !== state.settings.rate) {
-      state.settings.rate = rate;
+    const auto = $('#sAuto').checked;
+    const rates = { ...state.settings.rates };
+    for (const c of RATE_CURS) { const v = parseFloat($('#s' + c).value); if (v > 0) rates[c] = v; }
+    const next = { auto, rates };
+    if (JSON.stringify(next) !== JSON.stringify(state.settings)) {
+      state.settings = next;
       render();
-      push('PUT', 'settings', { rate });
+      push('PUT', 'settings', next);
     }
     hide();
   });
