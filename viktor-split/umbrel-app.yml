@@ -2,7 +2,7 @@ manifestVersion: 1
 id: viktor-split
 category: finance
 name: Split
-version: "1.1.0"
+version: "1.2.0"
 tagline: Shared expenses in EUR and DKK, for two or more people
 icon: https://raw.githubusercontent.com/Viktor-Fury/umbrel-app-store/main/viktor-split/hooks/web/icon.png
 description: >-
@@ -16,10 +16,10 @@ description: >-
   without an Umbrel account. Open it only over your home network or Tailscale.
   On iPhone, use Share, then Add to Home Screen, to use it like an app.
 releaseNotes: >-
-  People: add as many people as you like, each with their own colour. Expenses
-  show who paid and who owes as coloured chips; tap a chip to mark that
-  person's share as paid back. Expenses now have notes. Existing expenses
-  carry over automatically.
+  Settle up now records a payment of any amount, so part payments work: if
+  someone owes 200 and pays 100, the balance shows they still owe 100. Payments
+  appear in the list and can be edited or deleted. When everyone is square,
+  open items move to the Logbook automatically.
 developer: Viktor Simonic
 website: https://github.com/Viktor-Fury/umbrel-app-store
 dependencies: []

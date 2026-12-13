@@ -44,6 +44,7 @@
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
   body { -webkit-font-smoothing: antialiased; font-size: 17px; line-height: 1.35; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -137,6 +138,21 @@
   .item .people { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .item.done .name, .item.done .total { color: var(--ink-2); }
   .solo { font-size: 13px; color: var(--ink-2); }
+  .pay-ic { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; }
+  .pay-ic svg { width: 13px; height: 13px; }
+  .item.pay .name { color: var(--ink-2); }
+  .item.pay .total { color: var(--green); font-weight: 600; }
+  .item.pay.done .pay-ic { background: var(--ink-3); }
+  .item.pay.done .total { color: var(--ink-2); }
+  .suggest { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 6px; }
+  .suggest button { display: flex; align-items: center; gap: 8px; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; text-align: left; }
+  .suggest button:hover, .suggest button.on { background: var(--bg-2); }
+  .suggest .val { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .suggest .hint { font-size: 13px; color: var(--ink-2); margin: 0 0 4px; }
+  .prop input.wide { width: 60%; text-align: left; }
+  .result .head-lbl { font-size: 13px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .result .val.plain { color: var(--ink); font-size: 17px; }
+  .result .square { font-size: 15px; color: var(--green); font-weight: 600; }
 
   .empty { margin: 56px 0 0 36px; color: var(--ink-2); font-size: 15px; }
   .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; font-weight: 600; }
@@ -342,6 +358,34 @@
   </div>
 </form>
 
+<!-- Settle-up sheet -->
+<form class="sheet" id="paySheet" autocomplete="off" aria-label="Settle up">
+  <h2 id="pHeading">Settle up</h2>
+  <div class="suggest" id="pSuggest"></div>
+  <div class="amount-row">
+    <span class="cur" id="pCurSym">€</span>
+    <input id="pAmount" inputmode="decimal" placeholder="0.00" aria-label="Amount paid">
+    <div class="seg" role="group" aria-label="Currency" id="pCurSeg">
+      <button type="button" data-cur="EUR" aria-pressed="true">EUR</button>
+      <button type="button" data-cur="DKK" aria-pressed="false">DKK</button>
+    </div>
+  </div>
+  <div class="props">
+    <div class="block"><span class="lbl">Paid by</span><div class="chips" id="pFrom"></div></div>
+    <div class="block"><span class="lbl">Paid to</span><div class="chips" id="pTo"></div></div>
+    <div class="prop"><label for="pDate">Date</label><input type="date" id="pDate"></div>
+    <div class="prop"><label for="pNotes">Note</label><input type="text" class="wide" id="pNotes" maxlength="200" placeholder="MobilePay, cash…"></div>
+  </div>
+  <div class="result" id="pResult"></div>
+  <div class="actions">
+    <div>
+      <button type="button" class="btn ghost" id="pCancel">Cancel</button>
+      <button type="button" class="btn danger" id="pDelete" hidden>Delete</button>
+    </div>
+    <button type="submit" class="btn" id="pSave" disabled>Record payment</button>
+  </div>
+</form>
+
 <!-- People sheet -->
 <form class="sheet" id="peopleSheet" autocomplete="off" aria-label="People">
   <h2>People</h2>
@@ -381,7 +425,7 @@
   const LS_KEY = 'split.v2';
   const COLORS = ['#2f7bf6', '#e5609b', '#34a36b', '#ef8a2f', '#8b5cf6', '#14a3b8', '#e5484d', '#c99a06'];
   const DEFAULT_PEOPLE = [{ id: 'a', name: 'V', color: COLORS[0] }, { id: 'b', name: 'Sandrina', color: COLORS[1] }];
-  let state = { version: 2, people: DEFAULT_PEOPLE.map(p => ({ ...p })), expenses: [], settings: { rate: 7.46 } };
+  let state = { version: 2, people: DEFAULT_PEOPLE.map(p => ({ ...p })), expenses: [], payments: [], settings: { rate: 7.46 } };
   let display = localStorage.getItem('split.display') || 'EUR';
   let remote = false;
 
@@ -404,6 +448,7 @@
         settled: { [e.payer === 'a' ? 'b' : 'a']: !!e.settled },
         createdAt: e.createdAt, updatedAt: e.updatedAt,
       })),
+      payments: [],
       settings: { rate: st.rate || 7.46 },
     };
   }
@@ -420,6 +465,7 @@
       version: 2,
       people: s.people && s.people.length ? s.people : DEFAULT_PEOPLE.map(p => ({ ...p })),
       expenses: s.expenses || [],
+      payments: s.payments || [],
       settings: { rate: 7.46, ...(s.settings || {}) },
     };
   }
@@ -470,13 +516,26 @@
     return push('DELETE', 'expenses/' + encodeURIComponent(id));
   };
 
+  const upsertPay = (p) => {
+    p.updatedAt = Date.now();
+    const i = state.payments.findIndex(x => x.id === p.id);
+    if (i >= 0) state.payments[i] = p; else state.payments.push(p);
+    render();
+    return push('PUT', 'payments/' + encodeURIComponent(p.id), p);
+  };
+  const removePay = (id) => {
+    state.payments = state.payments.filter(x => x.id !== id);
+    render();
+    return push('DELETE', 'payments/' + encodeURIComponent(id));
+  };
+
   // ---------- People ----------
   const person = (id) => state.people.find(p => p.id === id) || { id, name: 'Someone', color: '#8a8d93' };
   const initials = (name) => {
     const parts = String(name).trim().split(/\s+/);
     return ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
   };
-  const used = (id) => state.expenses.some(e => e.payer === id || (e.shares && id in e.shares));
+  const used = (id) => state.expenses.some(e => e.payer === id || (e.shares && id in e.shares)) || state.payments.some(p => p.from === id || p.to === id);
 
   // ---------- Money ----------
   const SYM = { EUR: '€', DKK: 'kr' };
@@ -507,8 +566,9 @@
     if (cur === display) return n;
     return display === 'DKK' ? n * r : n / r;
   }
-  // Net per person in display currency, from unsettled debts. Positive = is owed.
-  function netBalances() {
+  // Net per person in display currency, from unsettled debts minus open payments.
+  // Positive = is owed. `extra` lets the settle sheet preview a payment.
+  function netBalances(extra) {
     const net = {}; const curs = new Set();
     for (const e of state.expenses) for (const d of debts(e)) {
       if (e.settled && e.settled[d.id]) continue;
@@ -517,8 +577,18 @@
       net[e.payer] = (net[e.payer] || 0) + v;
       curs.add(e.currency);
     }
+    const pays = state.payments.filter(p => !p.settled && (!extra || p.id !== extra.id));
+    if (extra) pays.push(extra);
+    for (const p of pays) {
+      const v = convert(p.amount, p.currency);
+      net[p.from] = (net[p.from] || 0) + v;
+      net[p.to] = (net[p.to] || 0) - v;
+      curs.add(p.currency);
+    }
     return { net, curs };
   }
+  // Within a cent (EUR) of zero for everyone.
+  const allSquare = (net) => Object.values(net).every(v => Math.abs(v) < (display === 'DKK' ? 0.08 : 0.011));
   // Fewest payments to settle everything (greedy).
   function transfers(net) {
     const cred = [], debt = [];
@@ -546,6 +616,7 @@
   const CHECK = '<svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.4l2.6 2.6L11 4.5"/></svg>';
   const TICK = '<svg class="tick" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.4l2.6 2.6L11 4.5"/></svg>';
   const ARROW = '<svg class="arrow" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"/></svg>';
+  const PAYIC = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"/></svg>';
   const NOTE = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2.2" y="1.8" width="9.6" height="10.4" rx="1.8"/><path d="M4.6 5h4.8M4.6 7.3h4.8M4.6 9.6h2.8"/></svg>';
 
   // chip({id, cls, amount, cur, tick, attrs, tag, label})
@@ -593,6 +664,23 @@
     </div>`;
   }
 
+  function payHTML(p) {
+    const noteLine = (p.notes || '').split('\n').find(l => l.trim()) || '';
+    return `<div class="item pay${p.settled ? ' done' : ''}" data-id="${esc(p.id)}" data-kind="pay">
+      <span class="pay-ic" aria-hidden="true">${PAYIC}</span>
+      <div class="main">
+        <div class="head" data-act="edit">
+          <span class="name">Paid back</span>
+          <span class="total">${fmt(p.amount, p.currency)}</span>
+        </div>
+        ${noteLine ? `<div class="note" data-act="edit">${NOTE}<span>${esc(noteLine)}</span></div>` : ''}
+        <div class="people" data-act="edit">
+          ${chip({ id: p.from, cls: 'payer', label: person(p.from).name + ' paid' })}${ARROW}${chip({ id: p.to })}
+        </div>
+      </div>
+    </div>`;
+  }
+
   function groupHTML(items) {
     let html = '', lastMonth = '', lastDay = '';
     const thisYear = new Date().getFullYear();
@@ -608,7 +696,7 @@
         html += `<div class="day"><b>${a}</b><span>${b}</span></div>`;
         lastDay = e.date;
       }
-      html += itemHTML(e);
+      html += e.from ? payHTML(e) : itemHTML(e);
     }
     return html;
   }
@@ -618,9 +706,10 @@
   function render() {
     $$('#dispSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === display));
 
-    const sorted = [...state.expenses].sort((x, y) => y.date.localeCompare(x.date) || (y.createdAt || 0) - (x.createdAt || 0));
-    const open = sorted.filter(e => !isDone(e));
-    const done = sorted.filter(e => isDone(e));
+    const sorted = [...state.expenses, ...state.payments].sort((x, y) => y.date.localeCompare(x.date) || (y.createdAt || 0) - (x.createdAt || 0));
+    const closed = (r) => r.from ? !!r.settled : isDone(r);
+    const open = sorted.filter(r => !closed(r));
+    const done = sorted.filter(closed);
 
     // Balance
     const { net, curs } = netBalances();
@@ -639,7 +728,7 @@
       list.innerHTML = tr.map(t => `<div class="transfer">${chip({ id: t.from })}${ARROW}${chip({ id: t.to })}<span class="val">${fmt(t.amount, display)}</span></div>`).join('');
     }
     sub.textContent = tr.length && (curs.size > 1 || !curs.has(display)) ? `EUR and DKK combined at ${state.settings.rate} DKK/EUR` : '';
-    $('#settleBtn').disabled = open.length === 0;
+    $('#settleBtn').disabled = tr.length === 0;
 
     // Lists
     $('#list').innerHTML = open.length ? groupHTML(open)
@@ -864,7 +953,13 @@
   function onListClick(ev) {
     const t = ev.target.closest('[data-act]');
     if (!t) return;
-    const id = t.closest('.item').dataset.id;
+    const row = t.closest('.item');
+    const id = row.dataset.id;
+    if (row.dataset.kind === 'pay') {
+      const p = state.payments.find(x => x.id === id);
+      if (p) openPay(p);
+      return;
+    }
     const e = state.expenses.find(x => x.id === id);
     if (!e) return;
     const act = t.dataset.act;
@@ -886,12 +981,121 @@
   $('#logbook').addEventListener('click', onListClick);
   $('#logToggle').addEventListener('click', () => { logOpen = !logOpen; render(); });
 
-  $('#settleBtn').addEventListener('click', () => {
-    const open = state.expenses.filter(e => !isDone(e));
-    if (!open.length) return;
-    const before = open.map(e => ({ ...e, settled: { ...(e.settled || {}) } }));
-    open.forEach(e => upsert({ ...e, settled: Object.fromEntries(debts(e).map(d => [d.id, true])) }));
-    toast(`Settled ${open.length} expense${open.length > 1 ? 's' : ''}`, () => before.forEach(upsert));
+  // ---------- Settle up (payments, full or partial) ----------
+  let payEditing = null;
+  const pay = { from: null, to: null, currency: 'EUR' };
+
+  function suggestions() { return transfers(netBalances().net); }
+
+  function renderPayPeople() {
+    const chipsFor = (sel, other) => state.people.map(p =>
+      chip({ id: p.id, tag: 'button', cls: 'lg ' + (p.id === sel ? 'payer' : 'off'), attrs: `data-pid="${esc(p.id)}" aria-pressed="${p.id === sel}"` })).join('');
+    $('#pFrom').innerHTML = chipsFor(pay.from);
+    $('#pTo').innerHTML = chipsFor(pay.to);
+    $$('#pCurSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === pay.currency));
+    $('#pCurSym').textContent = SYM[pay.currency];
+    updatePay();
+  }
+
+  function renderSuggest() {
+    const tr = payEditing ? [] : suggestions();
+    $('#pSuggest').innerHTML = tr.length ? `<p class="hint">Outstanding. Tap one to fill it in, then change the amount for a part payment.</p>` +
+      tr.map((t, i) => `<button type="button" data-i="${i}" class="${t.from === pay.from && t.to === pay.to ? 'on' : ''}">${chip({ id: t.from })}${ARROW}${chip({ id: t.to })}<span class="val">${fmt(t.amount, display)}</span></button>`).join('') : '';
+  }
+
+  function updatePay() {
+    const amount = parseAmount($('#pAmount').value);
+    const ok = Number.isFinite(amount) && pay.from && pay.to && pay.from !== pay.to;
+    $('#pSave').disabled = !ok;
+    renderSuggest();
+    const res = $('#pResult');
+    if (!ok) { res.innerHTML = ''; return; }
+    const { net } = netBalances({ id: payEditing ? payEditing.id : '__new', from: pay.from, to: pay.to, amount, currency: pay.currency });
+    const after = transfers(net);
+    res.innerHTML = `<span class="head-lbl">After this payment</span>` + (after.length
+      ? after.map(t => `<div class="line">${chip({ id: t.from })}${ARROW}${chip({ id: t.to })}<span class="val plain">${fmt(t.amount, display)}</span></div>`).join('')
+      : `<span class="square">Everyone’s square. Open items move to the Logbook.</span>`);
+  }
+
+  function fillFrom(t) {
+    pay.from = t.from; pay.to = t.to; pay.currency = display;
+    $('#pAmount').value = t.amount.toFixed(2);
+    renderPayPeople();
+  }
+
+  function openPay(p) {
+    payEditing = p || null;
+    $('#pHeading').textContent = p ? 'Payment' : 'Settle up';
+    $('#pDate').value = p ? p.date : todayISO();
+    $('#pNotes').value = p ? (p.notes || '') : '';
+    $('#pSave').textContent = p ? 'Save' : 'Record payment';
+    $('#pDelete').hidden = !p;
+    $('#pCancel').hidden = !!p;
+    if (p) {
+      Object.assign(pay, { from: p.from, to: p.to, currency: p.currency });
+      $('#pAmount').value = String(p.amount);
+      renderPayPeople();
+    } else {
+      const tr = suggestions();
+      if (tr.length) fillFrom(tr[0]);
+      else { Object.assign(pay, { from: null, to: null, currency: display }); $('#pAmount').value = ''; renderPayPeople(); }
+    }
+    show($('#paySheet'));
+  }
+
+  // When a payment leaves everyone at zero, archive all open expenses and payments.
+  function archiveIfSquare() {
+    const openE = state.expenses.filter(e => !isDone(e));
+    const openP = state.payments.filter(p => !p.settled);
+    if (!openE.length && !openP.length) return false;
+    if (!allSquare(netBalances().net)) return false;
+    const beforeE = openE.map(e => ({ ...e, settled: { ...(e.settled || {}) } }));
+    const beforeP = openP.map(p => ({ ...p }));
+    openE.forEach(e => upsert({ ...e, settled: Object.fromEntries(debts(e).map(d => [d.id, true])) }));
+    openP.forEach(p => upsertPay({ ...p, settled: true }));
+    toast('All square. Moved to Logbook', () => { beforeE.forEach(upsert); beforeP.forEach(upsertPay); });
+    return true;
+  }
+
+  $('#settleBtn').addEventListener('click', () => openPay());
+  $('#pCancel').addEventListener('click', hide);
+  $('#pAmount').addEventListener('input', updatePay);
+  $('#pSuggest').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-i]'); if (!b) return;
+    fillFrom(suggestions()[Number(b.dataset.i)]);
+  });
+  $('#pCurSeg').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    pay.currency = b.dataset.cur;
+    renderPayPeople();
+  });
+  for (const [sel, key, other] of [['#pFrom', 'from', 'to'], ['#pTo', 'to', 'from']]) {
+    $(sel).addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-pid]'); if (!b) return;
+      if (pay[other] === b.dataset.pid) pay[other] = pay[key];
+      pay[key] = b.dataset.pid;
+      renderPayPeople();
+    });
+  }
+  $('#paySheet').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const amount = parseAmount($('#pAmount').value);
+    if (!Number.isFinite(amount) || !pay.from || !pay.to || pay.from === pay.to) return;
+    const p = payEditing ? { ...payEditing } : { id: uid(), createdAt: Date.now(), settled: false };
+    Object.assign(p, { from: pay.from, to: pay.to, amount: round2(amount), currency: pay.currency, date: $('#pDate').value || todayISO(), notes: $('#pNotes').value.trim() });
+    upsertPay(p);
+    hide();
+    if (!p.settled && !archiveIfSquare() && !payEditing) {
+      const left = transfers(netBalances().net).find(t => t.from === p.from && t.to === p.to);
+      toast(left ? `${person(p.from).name} still owes ${fmt(left.amount, display)}` : 'Payment recorded', () => removePay(p.id));
+    }
+  });
+  $('#pDelete').addEventListener('click', () => {
+    if (!payEditing) return;
+    const gone = { ...payEditing };
+    removePay(gone.id);
+    hide();
+    toast('Payment deleted', () => upsertPay(gone));
   });
 
   $('#dispSeg').addEventListener('click', (ev) => {

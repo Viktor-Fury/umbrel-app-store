@@ -5,6 +5,8 @@ Serves index.html and a JSON API backed by a single file.
   GET    /api/state            -> {"version": 2, "people": [...], "expenses": [...], "settings": {...}}
   PUT    /api/expenses/<id>    -> upsert one expense
   DELETE /api/expenses/<id>    -> delete one expense
+  PUT    /api/payments/<id>    -> upsert one payment (settle-up, full or partial)
+  DELETE /api/payments/<id>    -> delete one payment
   PUT    /api/people           -> replace the people list
   PUT    /api/settings         -> replace shared settings
 Env: PORT (default 3000), DATA_DIR (default ./data)
@@ -36,6 +38,9 @@ DEFAULT_COLORS = ["#2f7bf6", "#e5609b", "#34a36b", "#ef8a2f", "#8b5cf6", "#14a3b
 def migrate(state):
     """v1 (two people, payer a/b, ratio) -> v2 (people list, shares, per-person settled)."""
     if state.get("version") == 2:
+        if "payments" not in state:
+            state["payments"] = []
+            return state, True
         return state, False
     s = state.get("settings") or {}
     people = [
@@ -61,7 +66,7 @@ def migrate(state):
             "updatedAt": e.get("updatedAt"),
         })
     settings = {"rate": s.get("rate", 7.46)}
-    return {"version": 2, "people": people, "expenses": expenses, "settings": settings}, True
+    return {"version": 2, "people": people, "expenses": expenses, "payments": [], "settings": settings}, True
 
 
 def load():
@@ -119,6 +124,33 @@ def clean_expense(e, eid):
     }
 
 
+def clean_payment(p, pid):
+    if not isinstance(p, dict):
+        raise ValueError("payment must be an object")
+    amount = float(p["amount"])
+    if amount <= 0:
+        raise ValueError("bad amount")
+    if p.get("currency") not in ("EUR", "DKK"):
+        raise ValueError("bad currency")
+    frm, to = str(p.get("from", "")), str(p.get("to", ""))
+    if not ID_RE.match(frm) or not ID_RE.match(to) or frm == to:
+        raise ValueError("bad from/to")
+    if not DATE_RE.match(str(p.get("date", ""))):
+        raise ValueError("bad date")
+    return {
+        "id": pid,
+        "from": frm,
+        "to": to,
+        "amount": round(amount, 2),
+        "currency": p["currency"],
+        "date": p["date"],
+        "notes": str(p.get("notes", ""))[:2000],
+        "settled": bool(p.get("settled")),
+        "createdAt": p.get("createdAt"),
+        "updatedAt": p.get("updatedAt"),
+    }
+
+
 def clean_people(body):
     if not isinstance(body, list) or not 1 <= len(body) <= 30:
         raise ValueError("people must be a list of 1-30")
@@ -137,7 +169,7 @@ def clean_people(body):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.1"
+    server_version = "Split/1.2"
 
     def log_message(self, fmt, *args):
         pass
@@ -208,12 +240,13 @@ class Handler(BaseHTTPRequestHandler):
                     s["people"] = people
                     save(s)
                 return self.send_json({"ok": True})
-            m = re.match(r"^expenses/([^/]+)$", p)
-            if m and ID_RE.match(m.group(1)):
-                e = clean_expense(body, m.group(1))
+            m = re.match(r"^(expenses|payments)/([^/]+)$", p)
+            if m and ID_RE.match(m.group(2)):
+                kind, rid = m.groups()
+                rec = clean_expense(body, rid) if kind == "expenses" else clean_payment(body, rid)
                 with LOCK:
                     s = load()
-                    s["expenses"] = [x for x in s["expenses"] if x.get("id") != e["id"]] + [e]
+                    s[kind] = [x for x in s.get(kind, []) if x.get("id") != rid] + [rec]
                     save(s)
                 return self.send_json({"ok": True})
         except (ValueError, KeyError, TypeError, AttributeError, json.JSONDecodeError) as ex:
@@ -222,12 +255,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         kind, p = self.route()
-        m = re.match(r"^expenses/([^/]+)$", p) if kind == "api" else None
+        m = re.match(r"^(expenses|payments)/([^/]+)$", p) if kind == "api" else None
         if not m:
             return self.send_json({"error": "not found"}, 404)
         with LOCK:
             s = load()
-            s["expenses"] = [x for x in s["expenses"] if x.get("id") != m.group(1)]
+            s[m.group(1)] = [x for x in s.get(m.group(1), []) if x.get("id") != m.group(2)]
             save(s)
         return self.send_json({"ok": True})
 

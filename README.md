@@ -7,7 +7,7 @@ A personal community app store for [umbrelOS](https://umbrel.com). It packages s
 | App | Version | Port | Upstream |
 | --- | --- | --- | --- |
 | BookOrbit | 3.11.0 | 2666 | [bookorbit/bookorbit](https://github.com/bookorbit/bookorbit) |
-| Split | 1.1.0 | 2668 | This repo (`viktor-split/hooks/web`) |
+| Split | 1.2.0 | 2668 | This repo (`viktor-split/hooks/web`) |
 
 ## Add this store to your Umbrel
 
