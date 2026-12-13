@@ -256,57 +256,34 @@
   .filter b { color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
   .filter .ico { width: 16px; height: 16px; color: var(--c); }
 
-  /* ---------- Import ---------- */
-  .drop { position: relative; margin: 12px 0 4px; border: 1.5px dashed var(--line); border-radius: 14px; transition: border-color .15s, background .15s; }
-  .drop.over { border-color: var(--blue); background: var(--blue-soft); }
-  .drop textarea { display: block; width: 100%; min-height: 132px; max-height: 40vh; border: 0; outline: 0; background: none; resize: none; padding: 14px 14px 52px; font-size: 15px; line-height: 1.4; }
-  .drop textarea::placeholder { color: var(--ink-3); }
-  .drop .drop-bar { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; align-items: center; gap: 8px; }
-  .drop .pill { height: 32px; display: inline-flex; align-items: center; gap: 6px; }
-  .drop .pill svg { width: 16px; height: 16px; }
-  .shots { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px 52px; margin-top: -40px; }
-  .shots:empty { display: none; }
-  .shot { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--bg-2); }
-  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .shot button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; line-height: 20px; }
-  .imp-meta { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .imp-err { color: var(--red); font-size: 14px; margin: 10px 0 0; }
-  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--blue); animation: spin .8s linear infinite; flex: none; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
-  .imp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .imp-head .sub { font-size: 14px; color: var(--ink-2); }
-  .imp-items { margin-top: 8px; border-top: 1px solid var(--line); }
+  /* ---------- Quick add ---------- */
+  .qa-in { display: block; width: 100%; min-height: 84px; max-height: 34vh; margin: 12px 0 0; border: 0; outline: 0; border-radius: 14px; background: var(--bg-2); resize: none; padding: 13px 14px; font: inherit; font-size: 17px; line-height: 1.4; color: var(--ink); }
+  .qa-in::placeholder { color: var(--ink-3); }
+  .qa-hints { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .qa-hints button { font-size: 13px; color: var(--ink-2); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; text-align: left; }
+  .qa-hints button:hover { color: var(--ink); border-color: var(--ink-3); }
+  .qa-warn { color: var(--red); font-size: 13px; margin: 8px 0 0; }
+  .imp-items { margin-top: 12px; border-top: 1px solid var(--line); }
+  .imp-items:empty { display: none; }
   .imp-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .imp-row .check { margin-top: 3px; }
   .imp-row.on .check { background: var(--blue); border-color: var(--blue); }
   .imp-row.on .check svg { opacity: 1; }
   .imp-row .main { flex: 1; min-width: 0; }
-  .imp-row .ln { display: flex; align-items: center; gap: 10px; }
-  .imp-row .it-ic { color: var(--ink-2); }
+  .imp-row .ln { display: flex; align-items: flex-start; gap: 10px; }
+  .imp-row .it-ic { color: var(--ink-2); margin-top: 2px; }
   .imp-row .nm { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; line-height: 1.3; padding: 1px 0; resize: none; overflow: hidden; color: var(--ink); }
-  .imp-row .ln { align-items: flex-start; }
-  .imp-row .it-ic { margin-top: 2px; }
   .imp-row input.amt { width: 92px; border: 0; outline: 0; background: var(--bg-2); border-radius: 8px; padding: 5px 8px; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
-  .imp-row .orig { font-size: 13px; color: var(--ink-2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .imp-row .tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
   .imp-row .tags .tag { margin-left: 0; }
   .imp-row .tags .amt { margin-left: auto; }
-  .imp-row .ai.seen { color: var(--red); }
   .imp-row .qty { font-size: 12px; font-weight: 600; color: var(--ink-2); }
   .imp-row:not(.on) .nm, .imp-row:not(.on) .amt { color: var(--ink-3); }
-  .imp-row.naming .nm { color: var(--ink-2); }
-  .imp-row .ai { font-size: 12px; font-weight: 600; color: var(--ink-3); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
-  .imp-row .ai .spin { width: 11px; height: 11px; border-width: 1.5px; }
-  .imp-extra { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 15px; }
-  .imp-extra .lbl { color: var(--ink-2); }
   .imp-sum { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0 2px; font-size: 15px; }
   .imp-sum b { font-variant-numeric: tabular-nums; }
   .imp-sum .warn { color: var(--red); font-size: 13px; }
   .imp-sum .ok { color: var(--green); font-size: 13px; }
-  .imp-dup { font-size: 14px; color: var(--red); margin: 8px 0 0; }
-
-  .sel { border: 0; background: var(--bg-2); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 15px; color: var(--ink); outline: 0; max-width: 60%; }
+  #qaMore[hidden] { display: none; }
   .rate-meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 0; display: flex; align-items: center; gap: 6px; }
 
   /* ---------- Magic plus ---------- */
@@ -496,8 +473,8 @@
       Logbook
     </h1>
     <div class="top-actions">
-      <button class="icon-btn" id="importBtn" aria-label="Import an order" title="Import an order (or just paste one)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5M7.8 10l4.2 4.2 4.2-4.2"/><path d="M4 14.5v2.5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2.5"/></svg>
+      <button class="icon-btn" id="quickBtn" aria-label="Quick add" title="Quick add: type it in plain words ( / )">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M4.5 12h9M4.5 17h6"/><path d="M18 13.5v7M14.5 17h7"/></svg>
       </button>
       <button class="icon-btn log" id="logBtn" aria-label="Logbook" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>
@@ -671,43 +648,30 @@
   </div>
 </form>
 
-<!-- Import sheet -->
-<form class="sheet" id="impSheet" autocomplete="off" aria-label="Import an order">
-  <div id="impIn">
-    <h2>Import an order</h2>
-    <div class="drop" id="impDrop">
-      <textarea id="impText" placeholder="Paste the order email or a screenshot of the order, or drop it here." aria-label="Order text"></textarea>
-      <div class="shots" id="impShots"></div>
-      <div class="drop-bar">
-        <button type="button" class="pill" id="impPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg>Screenshot</button>
-        <input type="file" id="impFile" accept="image/*" multiple hidden>
-      </div>
-    </div>
-    <p class="imp-meta" id="impStatus"></p>
-    <p class="imp-err" id="impErr" hidden></p>
-    <div class="actions">
-      <button type="button" class="btn ghost" id="impCancel">Cancel</button>
-      <button type="submit" class="btn" id="impRead" disabled>Read order</button>
+<!-- Quick add sheet -->
+<form class="sheet" id="qaSheet" autocomplete="off" aria-label="Quick add">
+  <h2>Quick add</h2>
+  <textarea class="qa-in" id="qaText" rows="2" placeholder="Dinner 64, Sandrina paid, 60/40 yesterday" aria-label="What did you spend?"></textarea>
+  <div class="qa-hints" id="qaHints">
+    <button type="button">Dinner 64, Sandrina paid, 60/40 yesterday</button>
+    <button type="button">Amazon: screws 8.88, batteries 18.01, charger 33.14</button>
+    <button type="button">Taxi 180 kr, just me, on friday</button>
+  </div>
+  <div class="imp-items" id="qaItems"></div>
+  <p class="qa-warn" id="qaWarn" hidden></p>
+  <div id="qaMore" hidden>
+    <div class="imp-sum" id="qaSum"></div>
+    <div class="props">
+      <div class="block"><span class="lbl">Paid by</span><div class="chips" id="qaPayer"></div></div>
+      <div class="block"><span class="lbl">Split between</span><div class="chips" id="qaParts"></div><div class="presets" id="qaRatio"></div></div>
+      <div class="prop"><label for="qDate">Date</label><span class="date-field"><input type="text" id="qDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" aria-label="Date, day/month/year"><button type="button" class="cal-btn" data-cal="qDate" aria-label="Choose date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></div>
+      <div class="cal" id="qDateCal" hidden></div>
+      <div class="prop"><span class="lbl">Currency</span><div class="seg" role="group" aria-label="Currency" id="qaCur"></div></div>
     </div>
   </div>
-  <div id="impReview" hidden>
-    <button type="button" class="back sm" id="impBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Paste again</button>
-    <div class="imp-head"><h2 id="impTitle">Order</h2><span class="sub" id="impSub"></span></div>
-    <p class="imp-dup" id="impDup" hidden></p>
-    <div class="imp-items" id="impItems"></div>
-    <div id="impExtras"></div>
-    <div class="imp-sum" id="impSum"></div>
-    <div class="props">
-      <div class="block"><span class="lbl">Paid by</span><div class="chips" id="impPayer"></div></div>
-      <div class="block"><span class="lbl">Split between</span><div class="chips" id="impParts"></div><div class="presets" id="impRatio"></div></div>
-      <div class="prop"><label for="iDate">Date</label><span class="date-field"><input type="text" id="iDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" aria-label="Date, day/month/year"><button type="button" class="cal-btn" data-cal="iDate" aria-label="Choose date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></div>
-      <div class="cal" id="iDateCal" hidden></div>
-      <div class="prop"><span class="lbl">Currency</span><div class="seg" role="group" aria-label="Currency" id="impCur"></div></div>
-    </div>
-    <div class="actions">
-      <button type="button" class="btn ghost" id="impCancel2">Cancel</button>
-      <button type="submit" class="btn" id="impSave" disabled>Add expenses</button>
-    </div>
+  <div class="actions">
+    <button type="button" class="btn ghost" id="qaCancel">Cancel</button>
+    <button type="submit" class="btn" id="qaSave" disabled>Add</button>
   </div>
 </form>
 
@@ -716,7 +680,6 @@
   <h2>Settings</h2>
   <div class="props">
     <div class="prop"><span class="lbl">Categories</span><button type="button" class="link-btn" id="sCats">Edit categories</button></div>
-    <div class="prop"><label for="sAi">Naming model</label><select id="sAi" class="sel"></select></div>
     <div class="prop"><label for="sAuto">Live exchange rates</label><span class="switch"><input type="checkbox" id="sAuto"><span></span></span></div>
     <div class="prop"><label for="sDKK">1 EUR in DKK</label><input type="number" id="sDKK" step="0.0001" min="0"></div>
     <div class="prop"><label for="sGBP">1 EUR in GBP</label><input type="number" id="sGBP" step="0.0001" min="0"></div>
@@ -792,7 +755,7 @@
     st = st || {};
     const rates = { DKK: 7.46, GBP: 0.84, USD: 1.08, ...(st.rates || {}) };
     if (!st.rates && st.rate) rates.DKK = st.rate;
-    return { auto: st.auto !== false, rates, ai: typeof st.ai === 'string' ? st.ai : '' };
+    return { auto: st.auto !== false, rates };
   }
   function saveLocal() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 
@@ -1127,7 +1090,7 @@
     openSheet.classList.remove('open'); $('#scrim').classList.remove('open'); openSheet = null;
     if (was.id === 'peopleSheet') commitPeople();
     if (was.id === 'catSheet') commitCats();
-    if (was.id === 'impSheet') impReset();
+    if (was.id === 'qaSheet') qaReset();
   }
   $('#scrim').addEventListener('click', hide);
   document.addEventListener('keydown', (e) => {
@@ -1658,7 +1621,7 @@
     $('#fCatBtn').setAttribute('aria-expanded', 'false');
     $('#fIconBtn').setAttribute('aria-expanded', 'false');
   }
-  for (const id of ['fDate', 'pDate', 'iDate']) {
+  for (const id of ['fDate', 'pDate', 'qDate']) {
     const el = $('#' + id), cal = $('#' + id + 'Cal'), btn = $(`[data-cal="${id}"]`);
     el.addEventListener('input', (ev) => {
       // Type 13122026 or 13/12/2026; slashes are added as you go.
@@ -2038,7 +2001,6 @@
     $('#sAuto').checked = state.settings.auto;
     fillRates();
     setSync();
-    fillAi();
     show($('#settings'));
   });
   $('#sAuto').addEventListener('change', () => {
@@ -2055,7 +2017,7 @@
     const auto = $('#sAuto').checked;
     const rates = { ...state.settings.rates };
     for (const c of RATE_CURS) { const v = parseFloat($('#s' + c).value); if (v > 0) rates[c] = v; }
-    const next = { auto, rates, ai: $('#sAi').value };
+    const next = { auto, rates };
     if (JSON.stringify(next) !== JSON.stringify(state.settings)) {
       state.settings = next;
       render();
@@ -2064,269 +2026,287 @@
     hide();
   });
 
-  // ---------- Import an order ----------
-  // Paste or drop an order email or screenshot. The server reads it (Tesseract for screenshots,
-  // rules for prices), a local model tidies each name, and nothing is saved until you add it here.
-  const imp = { shots: [], res: null, rows: [], payer: 'a', parts: {}, ratio: 50, cur: 'EUR', extras: {}, gen: 0 };
-  let impInfo = null;
-  async function impStatus() {
-    try { impInfo = await api('GET', 'import/status'); } catch { impInfo = null; }
-    const el = $('#impStatus');
-    if (!remote || !impInfo) { el.innerHTML = '<span class="dot"></span>Importing needs the Split server.'; return; }
-    const bits = [impInfo.ocr ? 'Reads screenshots' : 'Text only (no OCR on this server)',
-      impInfo.ollama && impInfo.model ? `Names with ${esc(impInfo.model)} on your Umbrel` : 'Names from the order (no local model found)'];
-    el.innerHTML = `<span class="dot ${impInfo.ocr && impInfo.model ? 'ok' : ''}"></span>${bits.join(' · ')}`;
+  // ---------- Quick add: type it in plain words ----------
+  // "Dinner 64, Sandrina paid, 60/40 yesterday" or "Amazon: screws 8.88, batteries 18.01".
+  // Plain rules on this device, no AI. Nothing is saved until you press Add.
+  const CUR_OF = { '€': 'EUR', eur: 'EUR', euro: 'EUR', euros: 'EUR', '£': 'GBP', gbp: 'GBP', pound: 'GBP', pounds: 'GBP', quid: 'GBP',
+    '$': 'USD', usd: 'USD', dollar: 'USD', dollars: 'USD', bucks: 'USD', kr: 'DKK', 'kr.': 'DKK', dkk: 'DKK', kroner: 'DKK' };
+  const CUR_RX = '€|£|\\$|kr\\.?|dkk|euros?|eur|gbp|usd|pounds?|quid|dollars?|bucks|kroner';
+  const MONTH_RX = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec';
+  const DAY_RX = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|wed|thurs|thur|thu|fri|sat|sun';
+  const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const shiftISO = (days) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + days); return isoOf(d); };
+  function dateOf(y, m, d) {
+    const now = new Date();
+    let yr = y ? (y < 100 ? 2000 + y : y) : now.getFullYear();
+    let dt = new Date(yr, m - 1, d, 12);
+    if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    if (!y && isoOf(dt) > shiftISO(1)) dt = new Date(yr - 1, m - 1, d, 12);   // "12/12" in January means last December
+    return isoOf(dt);
   }
-  function fillAi() {
-    const cur = state.settings.ai || '';
-    const models = (impInfo && impInfo.models) || [];
-    const opts = [['', 'Automatic'], ...models.map(m => [m, m]), ['off', 'Off (keep order names)']];
-    if (cur && cur !== 'off' && !models.includes(cur)) opts.splice(1, 0, [cur, cur + ' (not found)']);
-    $('#sAi').innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
-  }
-  function impReset() {
-    imp.gen++;
-    imp.shots = []; imp.res = null; imp.rows = []; imp.html = '';
-    $('#impText').value = '';
-    $('#impShots').innerHTML = '';
-    $('#impErr').hidden = true;
-    $('#impIn').hidden = false; $('#impReview').hidden = true;
-    impCanRead();
-  }
-  function impCanRead() { $('#impRead').disabled = !(imp.shots.length || $('#impText').value.trim()); }
-  function openImport() {
-    if (openSheet && openSheet.id !== 'impSheet') hide();
-    if (!openSheet) { impReset(); show($('#impSheet')); }
-    impStatus();
-  }
-  const readFile = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
-  async function addShots(files) {
-    for (const f of files) {
-      if (!/^image\//.test(f.type) || imp.shots.length >= 8) continue;
-      if (f.size > 15e6) { impError('That image is over 15 MB.'); continue; }
-      imp.shots.push(await readFile(f));
-    }
-    $('#impShots').innerHTML = imp.shots.map((u, i) => `<span class="shot"><img src="${u}" alt="Screenshot ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove screenshot">×</button></span>`).join('');
-    impCanRead();
-  }
-  function impError(msg) { const e = $('#impErr'); e.textContent = msg; e.hidden = !msg; }
-  // Pull an order out of a paste: images, HTML (emails keep their table layout that way) or text.
-  async function takeClip(dt) {
-    const files = [...(dt.files || [])].filter(f => /^image\//.test(f.type));
-    if (files.length) { await addShots(files); return true; }
-    const html = dt.getData && dt.getData('text/html');
-    if (html && /<(table|td|tr|div)\b/i.test(html)) { imp.html = html; $('#impText').value = dt.getData('text/plain') || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); impCanRead(); return true; }
-    return false;
-  }
-  $('#importBtn').addEventListener('click', openImport);
-  $('#impCancel').addEventListener('click', hide);
-  $('#impCancel2').addEventListener('click', hide);
-  $('#impPick').addEventListener('click', () => $('#impFile').click());
-  $('#impFile').addEventListener('change', (ev) => { addShots([...ev.target.files]); ev.target.value = ''; });
-  $('#impShots').addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-rm]'); if (!b) return;
-    imp.shots.splice(Number(b.dataset.rm), 1); addShots([]);
-  });
-  $('#impText').addEventListener('input', () => { imp.html = ''; impError(''); impCanRead(); });
-  $('#impText').addEventListener('paste', async (ev) => { if (await takeClip(ev.clipboardData) && ev.clipboardData.files.length) ev.preventDefault(); });
-  const drop = $('#impDrop');
-  drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', async (ev) => { ev.preventDefault(); drop.classList.remove('over'); if (!(await takeClip(ev.dataTransfer))) { const t = ev.dataTransfer.getData('text/plain'); if (t) { $('#impText').value = t; impCanRead(); } } });
-  // Paste an order anywhere on the main screen: opens the importer with it.
-  document.addEventListener('paste', async (ev) => {
-    if (openSheet || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-    const dt = ev.clipboardData;
-    const text = dt.getData('text/plain') || '';
-    const hasImg = [...dt.files].some(f => /^image\//.test(f.type));
-    if (!hasImg && !/\d[.,]\d\d/.test(text)) return;
-    ev.preventDefault();
-    openImport();
-    if (!(await takeClip(dt))) { $('#impText').value = text; impCanRead(); }
-  });
+  function parseQuick(text, me) {
+    const R = { items: [], payer: null, parts: null, ratio: null, ratioWho: null, share: null, cur: null, date: null, label: '', total: null, warn: [] };
+    const ppl = state.people;
+    const names = ppl.map(p => p.name).filter(Boolean).sort((a, b) => b.length - a.length).map(reEsc);
+    const WHO = `(?:me|myself|i|${names.join('|')})`;
+    const who = (w) => { w = String(w || '').toLowerCase(); if (['me', 'myself', 'i'].includes(w)) return me; const p = ppl.find(p => p.name.toLowerCase() === w); return p ? p.id : null; };
+    const whoList = (x) => x.split(/\s*(?:,|&|\+|\band\b)\s*/i).map(who).filter(Boolean);
+    const B = '(?<![\\p{L}\\p{N}])', E = '(?![\\p{L}\\p{N}])', H = '[ \\t]';
+    const W = `${B}(${WHO})${E}`, LIST = `(${WHO}(?:${H}*(?:,|&|\\+|and)${H}*${WHO})*)`;
+    const re = (x) => new RegExp(x, 'giu');
+    let t = '\n' + String(text || '').replace(/\r/g, '') + '\n';
+    const take = (rx, fn) => { t = t.replace(rx, (...m) => (fn(...m) === false ? m[0] : ' ')); };
 
-  $('#impBack').addEventListener('click', () => { imp.gen++; $('#impReview').hidden = true; $('#impIn').hidden = false; });
+    // Who paid
+    take(re(`${B}paid${H}+(?:for${H}+)?by${H}+${W}`), (m, w) => { R.payer = who(w); });
+    take(re(`${W}${H}+(?:paid|bought|got)(?:${H}+(?:it|this|for${H}+it))?${E}`), (m, w) => { R.payer = who(w); });
+    take(re(`${B}on${H}+${W}(?=${H}*(?:[,;\\n]|$))`), (m, w) => { R.payer = who(w); });
+    // Who it was for
+    take(re(`${B}(?:just|only)${H}+(?:for${H}+)?${W}`), (m, w) => { R.parts = [who(w)]; });
+    take(re(`${B}for${H}+${W}${H}+only${E}`), (m, w) => { R.parts = [who(w)]; });
+    take(re(`${B}(?:split${H}+)?(?:between|among)${H}+(?:both|all|everyone|all${H}+of${H}+us|us)${E}`), () => { R.parts = ppl.map(p => p.id); });
+    take(re(`${B}for${H}+(?:both|all|everyone|all${H}+of${H}+us|us${H}+all)${E}`), () => { R.parts = ppl.map(p => p.id); });
+    take(re(`${B}(?:split${H}+)?(?:between|among)${H}+${LIST}${E}`), (m, l) => { const ids = whoList(l); if (!ids.length) return false; R.parts = ids; });
+    take(re(`${B}(?:split${H}+)?with${H}+${LIST}${E}`), (m, l) => { const ids = whoList(l); if (!ids.length) return false; R.parts = [...new Set([me, ...ids])]; });
+    // How it's split (before dates, so 60/40 isn't read as a date)
+    take(re(`${B}(\\d{1,2})${H}*[/:]${H}*(\\d{1,2})${E}(?:${H}+${W}${H}*[/:]${H}*${W})?`), (m, a, b, w1, w2) => {
+      if (Number(a) + Number(b) !== 100) return false;
+      R.ratio = Number(a); if (w1 && w2) R.ratioWho = [who(w1), who(w2)];
+    });
+    take(re(`${W}${H}*(\\d{1,2})${H}*%|${B}(\\d{1,2})${H}*%${H}*(?:for${H}+)?${W}`), (m, w1, a1, a2, w2) => { R.share = [who(w1 || w2), Number(a1 || a2)]; });
+    take(re(`${B}(?:split${H}+)?(?:evenly|equally|in${H}+half|half${H}+and${H}+half|fifty${H}*-?${H}*fifty)${E}`), () => { R.ratio = 50; });
+    take(re(`${B}split${E}`), () => {});
+    // When
+    take(re(`${B}(?:the${H}+)?day${H}+before${H}+yesterday${E}`), () => { R.date = shiftISO(-2); });
+    take(re(`${B}(?:yesterday|last${H}+night)${E}`), () => { R.date = shiftISO(-1); });
+    take(re(`${B}(?:today|tonight|this${H}+(?:morning|afternoon|evening))${E}`), () => { R.date = shiftISO(0); });
+    take(re(`${B}(\\d{1,2})${H}+days?${H}+ago${E}`), (m, n) => { R.date = shiftISO(-Number(n)); });
+    take(re(`${B}(?:(on|last|this${H}+past)${H}+)?(${DAY_RX})${E}`), (m, pre, d) => {
+      if (!pre && d.length < 6) return false;            // "fri" alone could be part of a name; "friday" can't
+      const target = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(d.slice(0, 3).toLowerCase());
+      let back = (new Date().getDay() - target + 7) % 7;
+      if (back === 0 && /last|past/i.test(pre || '')) back = 7;
+      R.date = shiftISO(-back);
+    });
+    const dmy = (m, d, mo, y) => { const iso = dateOf(y ? Number(y) : 0, Number(mo), Number(d)); if (!iso) return false; R.date = iso; };
+    take(re(`${B}(?:on${H}+)?(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?${E}`), dmy);
+    take(re(`${B}(?:on${H}+)?(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4}|\\d{2})?(?![\\p{N}])`), dmy);
+    const mon = (x) => { const i = MONTHS.findIndex(n => n.toLowerCase().startsWith(x.toLowerCase().slice(0, 3))); return i + 1; };
+    take(re(`${B}(?:on${H}+)?(?:the${H}+)?(\\d{1,2})(?:st|nd|rd|th)?${H}+(?:of${H}+)?(${MONTH_RX})\\.?${E}(?:,?${H}+(\\d{4}))?`), (m, d, mo, y) => dmy(m, d, mon(mo), y));
+    take(re(`${B}(?:on${H}+)?(${MONTH_RX})\\.?${H}+(\\d{1,2})(?:st|nd|rd|th)?${E}(?:,?${H}+(\\d{4}))?`), (m, mo, d, y) => dmy(m, d, mon(mo), y));
+    // A currency for everything: "in dkk"
+    take(re(`${B}in${H}+(dkk|kroner|euros?|eur|gbp|pounds?|usd|dollars?)${E}`), (m, c) => { R.cur = CUR_OF[c.toLowerCase()]; });
 
-  async function impRead() {
-    const btn = $('#impRead');
-    btn.disabled = true; impError('');
-    const old = btn.textContent;
-    btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><span class="spin" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></span>Reading…</span>';
-    const body = imp.shots.length ? { images: imp.shots, text: $('#impText').value } : imp.html ? { html: imp.html } : { text: $('#impText').value };
-    try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 90000);
-      const r = await fetch('api/import', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      clearTimeout(t);
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || 'The server couldn’t read that.');
-      if (!d.items || !d.items.length) throw new Error(d.lines ? 'Found text, but no items with prices. Try a screenshot of the order details, or paste the confirmation email.' : 'Couldn’t find any text in that.');
-      impShow(d);
-    } catch (ex) {
-      impError(ex.name === 'AbortError' ? 'That took too long. Try a smaller screenshot.' : (remote ? ex.message : 'Importing needs the Split server.'));
-    } finally { btn.textContent = old; impCanRead(); }
+    // What was bought: one item per line, comma or semicolon (but not the comma in 12,50)
+    const AMT = new RegExp(`(?<![\\p{L}\\p{N}.,/])(?:(${CUR_RX})${H}?)?(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)(?:${H}?(${CUR_RX})(?!\\p{L}))?(?![\\p{L}\\p{N}%/]|[.,]\\d|-\\p{L})`, 'giu');
+    const pieces = t.split(/\n|;|,(?!\d)|•/).map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x));
+    const curs = [];
+    const clean = (x) => {
+      let n = x.replace(/\s+/g, ' ');
+      for (let k = 0; k < 3; k++) n = n.replace(/^[\s,.;:@\-–—*•+&]+|[\s,;:@\-–—*•+&]+$/g, '').replace(/^(?:and|then|plus|also|for|on|at)\s+/i, '').replace(/\s+(?:for|on|at|and)$/i, '');
+      return n ? n[0].toUpperCase() + n.slice(1) : '';
+    };
+    pieces.forEach((piece, pi) => {
+      let body = piece;
+      const lab = body.match(/^([^:\d]*\p{L}[^:\d]*):\s*(.*)$/u);
+      if (lab) { if (!R.label) R.label = clean(lab[1]); body = lab[2]; if (!body) return; }
+      const cands = [...body.matchAll(AMT)].map(m => {
+        const c = m[1] || m[3] || '';
+        return { i: m.index, end: m.index + m[0].length, v: parseAmount(m[2]), cur: c ? CUR_OF[c.toLowerCase()] : null, strong: !!c || /[.,]\d{1,2}$/.test(m[2]), digits: m[2].replace(/\D/g, '').length };
+      }).filter(c => Number.isFinite(c.v) && (c.strong || c.digits <= 4));
+      if (!cands.length) {
+        if (!R.label && pi === 0 && pieces.length > 1) R.label = clean(body);
+        else if (clean(body)) R.warn.push(`No amount in “${clean(body)}”`);
+        return;
+      }
+      // Several prices in one piece: "coffee 3.50 and cake 4" -> two items
+      const groups = [[]];
+      cands.forEach((c, k) => {
+        groups[groups.length - 1].push(c);
+        const next = cands[k + 1];
+        if (!next) return;
+        const between = body.slice(c.end, next.i);
+        if (/\p{L}/u.test(between) && (c.strong || /^\s*(?:and|&|\+|then|plus)\b/i.test(between))) groups.push([]);
+      });
+      let from = 0;
+      groups.forEach((g, gi) => {
+        const last = g[g.length - 1];
+        const to = gi === groups.length - 1 ? body.length : last.end;
+        const seg = body.slice(from, to);
+        const pick = [...g].reverse().find(c => c.strong) || last;
+        let amount = pick.v, note = '';
+        let before = body.slice(from, pick.i), after = body.slice(pick.end, to);
+        const mult = before.match(/(?<![\p{N}.,])(\d{1,2})\s*[x×*]\s*$/u);
+        if (mult && Number(mult[1]) > 1) { amount = round2(amount * Number(mult[1])); note = `${mult[1]} × ${pick.v.toFixed(2)}`; before = before.slice(0, mult.index); }
+        const tail = after.trim().match(new RegExp(`^(${WHO})$`, 'iu'));
+        if (tail) { R.payer = who(tail[1]); after = ''; }
+        const total = clean(before + ' ' + after);
+        if (/^(?:(?:order|grand)\s+)?(?:total|sum)$/i.test(total)) { R.total = amount; from = to; return; }
+        if (pick.cur) curs.push(pick.cur);
+        R.items.push({ src: seg.trim(), name: total || R.label || 'Expense', amount: round2(amount), note });
+        from = to;
+      });
+    });
+    if (!R.cur && curs.length) R.cur = curs[0];
+    if (new Set(curs).size > 1) R.warn.push(`Mixed currencies. Everything is in ${R.cur} here; change any that aren’t.`);
+    return R;
   }
+  window.splitQuickParse = (x, me) => parseQuick(x, me || (state.people[0] || {}).id);
 
-  function impShow(d) {
-    imp.res = d;
-    imp.cur = CURS.includes(d.currency) ? d.currency : (localStorage.getItem('split.lastCur') || display);
+  const qa = { rows: [], R: null, payer: null, parts: {}, ratio: 50, cur: 'EUR', base: {}, fromText: {} };
+  function qaDefaults() {
     const ids = state.people.map(p => p.id);
     const me = localStorage.getItem('split.me');
-    imp.payer = ids.includes(me) ? me : ids[0];
     let last = []; try { last = JSON.parse(localStorage.getItem('split.lastParts')) || []; } catch {}
     last = last.filter(id => ids.includes(id));
-    imp.parts = Object.fromEntries((last.length ? last : ids).map(id => [id, 1]));
-    imp.ratio = 50;
-    const seen = new Set(state.expenses.map(e => (e.notes || '').split('\n')[0].replace(/ \(× \d+\)$/, '')));
-    imp.rows = d.items.map(it => ({ on: !seen.has(it.title), seen: seen.has(it.title), title: it.title, name: it.name || it.title, amount: it.price, qty: it.qty || 1, edited: false, naming: false }));
-    imp.extras = {
-      ship: d.shipping > 0 ? { on: true, v: d.shipping } : null,
-      disc: d.discount > 0 ? { on: true, v: d.discount } : null,
+    qa.base = {
+      payer: ids.includes(me) ? me : ids[0],
+      parts: last.length ? last : ids,
+      ratio: 50,
+      cur: localStorage.getItem('split.lastCur') || display,
+      date: todayISO(),
     };
-    setDate('iDate', d.date || todayISO());
-    $('#impTitle').textContent = d.merchant ? `${d.merchant} order` : 'Your order';
-    $('#impSub').textContent = d.orderNo ? 'No. ' + d.orderNo : '';
-    const dup = d.orderNo && state.expenses.find(e => (e.notes || '').includes(d.orderNo));
-    $('#impDup').hidden = !dup;
-    if (dup) $('#impDup').textContent = `Already imported: “${dup.title}” on ${toUK(dup.date)} has this order number.`;
-    else if (imp.rows.some(r => r.seen)) { $('#impDup').hidden = false; $('#impDup').textContent = imp.rows.every(r => r.seen) ? 'Everything here is already in Split, so nothing is ticked.' : 'Items already in Split are left unticked.'; }
-    $('#impIn').hidden = true; $('#impReview').hidden = false;
-    impRender();
-    impName(++imp.gen);
   }
-  // Ask the local model for a tidy name, one item at a time (keeps the small CPU responsive).
-  async function impName(gen) {
-    if (!impInfo || !impInfo.model || state.settings.ai === 'off') return;
-    for (const [i, row] of imp.rows.entries()) {
-      if (gen !== imp.gen) return;
-      if (row.edited || row.seen) continue;
-      row.naming = true; impRenderRow(i);
-      try {
-        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
-        const r = await fetch('api/import/name', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: row.title }) });
-        clearTimeout(t);
-        const d = await r.json();
-        if (gen !== imp.gen) return;
-        if (d.name && !row.edited) { row.name = d.name; row.ai = true; }
-      } catch {}
-      row.naming = false; impRenderRow(i);
-    }
+  function qaReset() {
+    qaDefaults();
+    qa.rows = []; qa.R = null; qa.fromText = {};
+    qa.payer = qa.base.payer; qa.parts = Object.fromEntries(qa.base.parts.map(id => [id, 1])); qa.ratio = 50; qa.cur = qa.base.cur;
+    $('#qaText').value = '';
+    setDate('qDate', qa.base.date);
+    qaApply();
   }
-  function impRowHTML(row, i) {
+  function openQuick(text) {
+    if (openSheet && openSheet.id !== 'qaSheet') hide();
+    if (!openSheet) { qaReset(); show($('#qaSheet')); }
+    if (text) { $('#qaText').value = text; qaApply(); }
+    setTimeout(() => $('#qaText').focus(), 60);
+  }
+  // Re-read the text. What the text says wins; anything it doesn't mention keeps what you picked.
+  function qaApply() {
+    const text = $('#qaText').value;
+    const R = qa.R = parseQuick(text, qa.base.payer);
+    const ids = state.people.map(p => p.id);
+    qa.payer = R.payer || qa.base.payer;
+    if (R.parts) qa.parts = Object.fromEntries(ids.filter(id => R.parts.includes(id)).map(id => [id, 1]));
+    else if (qa.fromText.parts) qa.parts = Object.fromEntries(qa.base.parts.map(id => [id, 1]));
+    qa.fromText.parts = !!R.parts;
+    const pids = Object.keys(qa.parts);
+    if (pids.length === 2 && (R.ratio != null || R.share)) {
+      if (R.share) qa.ratio = R.share[0] === pids[0] ? R.share[1] : 100 - R.share[1];
+      else if (R.ratioWho && R.ratioWho[0] === pids[1]) qa.ratio = 100 - R.ratio;
+      else qa.ratio = R.ratio;
+      qa.fromText.ratio = true;
+    } else if (qa.fromText.ratio) { qa.ratio = qa.base.ratio; qa.fromText.ratio = false; }
+    if (R.cur) { qa.cur = R.cur; qa.fromText.cur = true; } else if (qa.fromText.cur) { qa.cur = qa.base.cur; qa.fromText.cur = false; }
+    if (R.date) { setDate('qDate', R.date); qa.fromText.date = true; } else if (qa.fromText.date) { setDate('qDate', qa.base.date); qa.fromText.date = false; }
+    // Keep your edits to a row while you keep typing elsewhere
+    qa.rows = R.items.map(it => {
+      const old = qa.rows.find(r => r.src === it.src && (r.edited || !r.on));
+      return old || { ...it, on: true, edited: false };
+    });
+    $('#qaHints').hidden = !!text.trim();
+    $('#qaMore').hidden = !qa.rows.length;
+    const w = $('#qaWarn'); w.textContent = R.warn.join(' · '); w.hidden = !R.warn.length;
+    qaRender();
+  }
+  function qaRowHTML(row, i) {
     const ic = autoIcon(row.name) || 'shopping-bag';
-    return `<div class="imp-row ${row.on ? 'on' : ''} ${row.naming ? 'naming' : ''}" data-i="${i}">
+    return `<div class="imp-row ${row.on ? 'on' : ''}" data-i="${i}">
       <button type="button" class="check" data-tog="${i}" aria-pressed="${row.on}" aria-label="${row.on ? 'Included' : 'Left out'}: ${esc(row.name)}">${CHECK}</button>
       <div class="main">
         <div class="ln"><span class="it-ic">${iconSVG(ic)}</span><textarea class="nm" data-nm="${i}" rows="1" maxlength="80" aria-label="Name">${esc(row.name)}</textarea></div>
-        <div class="orig" title="${esc(row.title)}">${esc(row.title)}</div>
-        <div class="tags">${tagHTML(autoCat(row.name, ic))}${row.qty > 1 ? `<span class="qty">× ${row.qty}</span>` : ''}${row.naming ? '<span class="ai"><span class="spin"></span>Naming…</span>' : ''}${row.seen ? '<span class="ai seen">In Split</span>' : ''}<input class="amt" data-amt="${i}" inputmode="decimal" value="${row.amount.toFixed(2)}" aria-label="Amount"></div>
+        <div class="tags">${tagHTML(autoCat(row.name, ic))}${row.note ? `<span class="qty">${esc(row.note)}</span>` : ''}<input class="amt" data-amt="${i}" inputmode="decimal" value="${row.amount.toFixed(2)}" aria-label="Amount"></div>
       </div></div>`;
   }
-  function impRenderRow(i) {
-    const el = $(`.imp-row[data-i="${i}"]`); if (!el) return;
-    const focus = document.activeElement && el.contains(document.activeElement);
-    if (focus) return impSum();   // don't yank the field you're typing in
-    el.outerHTML = impRowHTML(imp.rows[i], i);
-    impFit();
-    impSum();
+  function qaFit() { document.querySelectorAll('#qaItems .nm').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }); }
+  function qaRender() {
+    const box = $('#qaItems');
+    if (box.contains(document.activeElement)) return qaSum();   // don't yank the field you're typing in
+    box.innerHTML = qa.rows.map(qaRowHTML).join('');
+    qaFit();
+    $('#qaCur').innerHTML = segHTML(qa.cur);
+    qaPeople();
   }
-  // Discounts are spread over the chosen items by price, so each expense is what it really cost.
-  function impAmounts() {
-    const on = imp.rows.filter(r => r.on);
-    const base = on.reduce((a, r) => a + r.amount, 0);
-    const disc = imp.extras.disc && imp.extras.disc.on ? Math.min(imp.extras.disc.v, base) : 0;
-    let left = round2(disc);
-    const out = new Map();
-    on.forEach((r, k) => {
-      const cut = k === on.length - 1 ? left : round2(disc * r.amount / base);
-      left = round2(left - cut);
-      out.set(r, round2(r.amount - cut));
-    });
-    return out;
+  function qaPeople() {
+    $('#qaPayer').innerHTML = state.people.map(p => chip({ id: p.id, tag: 'button', cls: 'lg ' + (p.id === qa.payer ? 'payer' : 'off'), attrs: `data-pid="${esc(p.id)}" aria-pressed="${p.id === qa.payer}"` })).join('');
+    $('#qaParts').innerHTML = state.people.map(p => { const on = p.id in qa.parts; return chip({ id: p.id, tag: 'button', cls: 'lg ' + (on ? '' : 'off'), tick: on, attrs: `data-pid="${esc(p.id)}" aria-pressed="${on}"` }); }).join('');
+    const ids = Object.keys(qa.parts);
+    const presets = [...new Set([50, 60, 70, 40, 30, qa.ratio])];
+    $('#qaRatio').innerHTML = ids.length === 2 ? presets.map(v => `<button type="button" data-v="${v}" class="${v === qa.ratio ? 'on' : ''}">${esc(person(ids[0]).name)} ${v} / ${100 - v}</button>`).join('') : '';
+    qaSum();
   }
-  function impFit() { document.querySelectorAll('.imp-row .nm').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }); }
-  function impSum() {
-    const amts = impAmounts();
-    let n = amts.size, sum = [...amts.values()].reduce((a, b) => a + b, 0);
-    if (imp.extras.ship && imp.extras.ship.on) { n++; sum += imp.extras.ship.v; }
-    sum = round2(sum);
-    const t = imp.res && imp.res.total;
-    const all = imp.rows.every(r => r.on);
+  function qaSum() {
+    const on = qa.rows.filter(r => r.on);
+    const sum = round2(on.reduce((a, r) => a + r.amount, 0));
+    const t = qa.R && qa.R.total;
     let chk = '';
-    if (t != null && all) chk = Math.abs(t - sum) < 0.015 ? '<span class="ok">Matches the order total</span>' : `<span class="warn">Order total says ${fmt(t, imp.cur)}</span>`;
-    $('#impSum').innerHTML = `<span>${n} expense${n === 1 ? '' : 's'} ${chk}</span><b>${fmt(sum, imp.cur)}</b>`;
-    $('#impSave').disabled = !n || !Object.keys(imp.parts).length || [...amts.values()].some(v => !(v > 0));
-    $('#impSave').textContent = n === 1 ? 'Add expense' : `Add ${n} expenses`;
+    if (t != null && on.length === qa.rows.length) chk = Math.abs(t - sum) < 0.015 ? ' <span class="ok">Matches the total</span>' : ` <span class="warn">Total says ${fmt(t, qa.cur)}</span>`;
+    $('#qaSum').innerHTML = `<span>${on.length} expense${on.length === 1 ? '' : 's'}${chk}</span><b>${fmt(sum, qa.cur)}</b>`;
+    const ok = on.length && Object.keys(qa.parts).length && on.every(r => r.amount > 0);
+    $('#qaSave').disabled = !ok;
+    $('#qaSave').textContent = on.length > 1 ? `Add ${on.length} expenses` : 'Add';
   }
-  function impRender() {
-    $('#impItems').innerHTML = imp.rows.map(impRowHTML).join('');
-    impFit();
-    const x = imp.extras;
-    $('#impExtras').innerHTML = [
-      x.ship ? `<div class="imp-extra"><span class="lbl">Shipping ${fmt(x.ship.v, imp.cur)} as its own expense</span><span class="switch"><input type="checkbox" data-x="ship" ${x.ship.on ? 'checked' : ''} aria-label="Add shipping"><span></span></span></div>` : '',
-      x.disc ? `<div class="imp-extra"><span class="lbl">Take off the ${fmt(x.disc.v, imp.cur)} discount, spread over the items</span><span class="switch"><input type="checkbox" data-x="disc" ${x.disc.on ? 'checked' : ''} aria-label="Apply discount"><span></span></span></div>` : '',
-    ].join('');
-    $('#impCur').innerHTML = segHTML(imp.cur);
-    impPeople();
-  }
-  function impPeople() {
-    $('#impPayer').innerHTML = state.people.map(p => chip({ id: p.id, tag: 'button', cls: 'lg ' + (p.id === imp.payer ? 'payer' : 'off'), attrs: `data-pid="${esc(p.id)}" aria-pressed="${p.id === imp.payer}"` })).join('');
-    $('#impParts').innerHTML = state.people.map(p => { const on = p.id in imp.parts; return chip({ id: p.id, tag: 'button', cls: 'lg ' + (on ? '' : 'off'), tick: on, attrs: `data-pid="${esc(p.id)}" aria-pressed="${on}"` }); }).join('');
-    const ids = Object.keys(imp.parts);
-    $('#impRatio').innerHTML = ids.length === 2 ? [50, 60, 70, 40, 30].map(v => `<button type="button" data-v="${v}" class="${v === imp.ratio ? 'on' : ''}">${esc(person(ids[0]).name)} ${v} / ${100 - v}</button>`).join('') : '';
-    impSum();
-  }
-  $('#impItems').addEventListener('click', (ev) => {
+  $('#quickBtn').addEventListener('click', () => openQuick());
+  $('#qaCancel').addEventListener('click', hide);
+  let qaTimer = 0;
+  $('#qaText').addEventListener('input', () => { clearTimeout(qaTimer); qaTimer = setTimeout(qaApply, 120); });
+  $('#qaText').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); if (!$('#qaSave').disabled) qaSave(); } });
+  $('#qaHints').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; $('#qaText').value = b.textContent; qaApply(); $('#qaText').focus(); });
+  $('#qaItems').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-tog]'); if (!b) return;
-    const r = imp.rows[Number(b.dataset.tog)]; r.on = !r.on; impRenderRow(Number(b.dataset.tog));
+    const r = qa.rows[Number(b.dataset.tog)]; r.on = !r.on;
+    b.closest('.imp-row').classList.toggle('on', r.on); b.setAttribute('aria-pressed', r.on); qaSum();
   });
-  $('#impItems').addEventListener('input', (ev) => {
+  $('#qaItems').addEventListener('input', (ev) => {
     const t = ev.target;
-    if (t.dataset.nm != null) { const r = imp.rows[Number(t.dataset.nm)]; r.name = t.value.replace(/\n/g, ' '); r.edited = true; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
-    if (t.dataset.amt != null) { const v = parseAmount(t.value); imp.rows[Number(t.dataset.amt)].amount = Number.isFinite(v) ? v : 0; t.classList.toggle('bad', !Number.isFinite(v)); }
-    impSum();
+    if (t.dataset.nm != null) { const r = qa.rows[Number(t.dataset.nm)]; r.name = t.value.replace(/\n/g, ' '); r.edited = true; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+    if (t.dataset.amt != null) { const v = parseAmount(t.value); const r = qa.rows[Number(t.dataset.amt)]; r.amount = Number.isFinite(v) ? v : 0; r.edited = true; t.classList.toggle('bad', !Number.isFinite(v)); }
+    qaSum();
   });
-  $('#impItems').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.dataset.nm != null) { ev.preventDefault(); ev.target.blur(); } });
-  $('#impItems').addEventListener('focusout', (ev) => {
-    const row = ev.target.closest('.imp-row');
-    setTimeout(() => { if (row && row.isConnected && !row.contains(document.activeElement)) impRenderRow(Number(row.dataset.i)); }, 0);
-  });
-  $('#impExtras').addEventListener('change', (ev) => { const k = ev.target.dataset.x; if (k) { imp.extras[k].on = ev.target.checked; impSum(); } });
-  $('#impCur').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; imp.cur = b.dataset.cur; impRender(); });
-  $('#impPayer').addEventListener('click', (ev) => { const b = ev.target.closest('[data-pid]'); if (!b) return; imp.payer = b.dataset.pid; impPeople(); });
-  $('#impParts').addEventListener('click', (ev) => {
+  $('#qaItems').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.dataset.nm != null) { ev.preventDefault(); ev.target.blur(); } });
+  $('#qaItems').addEventListener('focusout', () => setTimeout(() => { if (!$('#qaItems').contains(document.activeElement)) qaRender(); }, 0));
+  $('#qaCur').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; qa.cur = qa.base.cur = b.dataset.cur; qa.fromText.cur = false; qaRender(); });
+  $('#qaPayer').addEventListener('click', (ev) => { const b = ev.target.closest('[data-pid]'); if (!b) return; qa.payer = qa.base.payer = b.dataset.pid; qaPeople(); });
+  $('#qaParts').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-pid]'); if (!b) return;
-    if (b.dataset.pid in imp.parts) delete imp.parts[b.dataset.pid]; else imp.parts[b.dataset.pid] = 1;
-    imp.parts = Object.fromEntries(state.people.map(p => p.id).filter(id => id in imp.parts).map(id => [id, 1]));
-    imp.ratio = 50; impPeople();
+    if (b.dataset.pid in qa.parts) delete qa.parts[b.dataset.pid]; else qa.parts[b.dataset.pid] = 1;
+    qa.parts = Object.fromEntries(state.people.map(p => p.id).filter(id => id in qa.parts).map(id => [id, 1]));
+    qa.base.parts = Object.keys(qa.parts); qa.fromText.parts = false;
+    qa.ratio = qa.base.ratio = 50; qaPeople();
   });
-  $('#impRatio').addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (!b) return; imp.ratio = Number(b.dataset.v); impPeople(); });
-
-  $('#impSheet').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    if (!$('#impReview').hidden) return impSave();
-    if (!$('#impRead').disabled) impRead();
-  });
-  function impSave() {
-    const ids = Object.keys(imp.parts);
-    if (!ids.length) return;
-    const shares = ids.length === 2 ? { [ids[0]]: imp.ratio, [ids[1]]: 100 - imp.ratio } : Object.fromEntries(ids.map(id => [id, 1]));
-    const d = imp.res, date = getDate('iDate');
-    const ref = [d.merchant ? d.merchant + ' order' : 'Order', d.orderNo].filter(Boolean).join(' ');
-    const made = [];
-    const base = { currency: imp.cur, date, payer: imp.payer, shares, settled: {}, icon: '', category: '' };
+  $('#qaRatio').addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (!b) return; qa.ratio = qa.base.ratio = Number(b.dataset.v); qa.fromText.ratio = false; qaPeople(); });
+  $('#qaSheet').addEventListener('submit', (ev) => { ev.preventDefault(); if (!$('#qaSave').disabled) qaSave(); });
+  function qaSave() {
+    const ids = Object.keys(qa.parts);
+    const on = qa.rows.filter(r => r.on && r.amount > 0);
+    if (!ids.length || !on.length) return;
+    const shares = ids.length === 2 ? { [ids[0]]: qa.ratio, [ids[1]]: 100 - qa.ratio } : Object.fromEntries(ids.map(id => [id, 1]));
+    const date = getDate('qDate');
     let t0 = Date.now();
-    for (const [r, amount] of impAmounts()) {
-      made.push({ ...base, id: uid(), createdAt: t0++, title: r.name.trim().slice(0, 80) || r.title.slice(0, 80), amount,
-        notes: [r.title + (r.qty > 1 ? ` (× ${r.qty})` : ''), ref].join('\n') });
-    }
-    if (imp.extras.ship && imp.extras.ship.on) made.push({ ...base, id: uid(), createdAt: t0++, title: `${d.merchant || 'Order'} shipping`, amount: round2(imp.extras.ship.v), notes: ref });
-    localStorage.setItem('split.me', imp.payer);
-    localStorage.setItem('split.lastCur', imp.cur);
+    const made = on.map(r => ({
+      id: uid(), createdAt: t0++, title: (r.name.trim() || 'Expense').slice(0, 80), amount: round2(r.amount), currency: qa.cur, date,
+      payer: qa.payer, shares, settled: {}, icon: '', category: '',
+      notes: [r.note, on.length > 1 || (qa.R.label && r.name !== qa.R.label) ? qa.R.label : ''].filter(Boolean).join('\n'),
+    }));
+    localStorage.setItem('split.me', qa.base.payer);
+    localStorage.setItem('split.lastCur', qa.cur);
     localStorage.setItem('split.lastParts', JSON.stringify(ids));
     made.forEach(upsert);
     hide();
-    toast(`Added ${made.length} expense${made.length === 1 ? '' : 's'}`, () => made.forEach(e => remove(e.id)));
+    toast(made.length === 1 ? `Added “${made[0].title}”` : `Added ${made.length} expenses`, () => made.forEach(e => remove(e.id)));
   }
+  // "/" opens Quick add; pasting text with a price on the main screen drops it straight in.
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== '/' || openSheet || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    ev.preventDefault(); openQuick();
+  });
+  document.addEventListener('paste', (ev) => {
+    if (openSheet || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    const text = ev.clipboardData.getData('text/plain') || '';
+    if (!/\d/.test(text) || text.length > 4000) return;
+    ev.preventDefault(); openQuick(text);
+  });
 
   // ---------- Boot ----------
   loadLocal();

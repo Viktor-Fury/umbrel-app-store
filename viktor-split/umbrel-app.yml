@@ -2,7 +2,7 @@ manifestVersion: 1
 id: viktor-split
 category: finance
 name: Split
-version: "1.7.0"
+version: "1.8.0"
 tagline: Shared expenses in EUR, DKK, GBP and USD with live rates
 icon: https://raw.githubusercontent.com/Viktor-Fury/umbrel-app-store/main/viktor-split/hooks/web/icon.png
 description: >-
@@ -16,14 +16,13 @@ description: >-
   without an Umbrel account. Open it only over your home network or Tailscale.
   On iPhone, use Share, then Add to Home Screen, to use it like an app.
 releaseNotes: >-
-  Import an Amazon order item by item. Paste the order email, or paste, drop
-  or choose a screenshot of the order page, and Split reads it on your Umbrel:
-  Tesseract reads screenshots, prices come straight from the order, and if the
-  Ollama app is installed a small local model turns each long product title
-  into a short name. You review everything, choose who paid and how to split
-  it, and add one expense per item. Shipping can be its own expense, discounts
-  are spread over the items, and items already in Split are left unticked.
-  Pick the naming model (or turn it off) in Settings.
+  Quick add: type an expense the way you'd say it, like "Dinner 64, Sandrina
+  paid, 60/40 yesterday" or "Amazon: screws 8.88, batteries 18.01, charger
+  33.14", and Split fills in the amount, currency, who paid, the split and the
+  date as you type. Several items become several expenses, and you check them
+  before anything is added. Open it from the new icon, press /, or paste text
+  on the main screen. The order importer, Tesseract and the Ollama naming are
+  gone, so Split is back to a small stock Python image.
 developer: Viktor Simonic
 website: https://github.com/Viktor-Fury/umbrel-app-store
 dependencies: []
