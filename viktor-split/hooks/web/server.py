@@ -33,6 +33,7 @@ LOCK = threading.Lock()
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 ICON_RE = re.compile(r"^[a-z0-9-]{1,64}$")
+CATEGORY_RE = re.compile(r"^[a-z-]{1,32}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -135,6 +136,7 @@ def clean_expense(e, eid):
         "payer": e["payer"],
         "shares": shares,
         "icon": str(e.get("icon") or "") if ICON_RE.match(str(e.get("icon") or "")) else "",
+        "category": str(e.get("category") or "") if CATEGORY_RE.match(str(e.get("category") or "")) else "",
         "settled": {str(k): bool(v) for k, v in settled.items() if ID_RE.match(str(k))},
         "createdAt": e.get("createdAt"),
         "updatedAt": e.get("updatedAt"),
@@ -203,7 +205,7 @@ def static_file(f):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.4"
+    server_version = "Split/1.5"
 
     def log_message(self, fmt, *args):
         pass
