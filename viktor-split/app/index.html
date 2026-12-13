@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Split">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f7bf6'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M32 17v30' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Split</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-2: #f4f5f7;
+    --ink: #1d1e21;
+    --ink-2: #8a8d93;
+    --ink-3: #b9bcc2;
+    --line: #e9eaed;
+    --blue: #2f7bf6;
+    --blue-soft: #e8f0fe;
+    --yellow: #f6c143;
+    --green: #3bb26b;
+    --red: #e5484d;
+    --sheet: #ffffff;
+    --shadow: 0 10px 30px rgba(20, 30, 60, .14), 0 2px 6px rgba(20, 30, 60, .08);
+    --radius: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1d21;
+      --bg-2: #26272c;
+      --ink: #f1f2f4;
+      --ink-2: #8f939b;
+      --ink-3: #5b5e66;
+      --line: #2f3036;
+      --blue: #4a8dff;
+      --blue-soft: #223352;
+      --sheet: #25262b;
+      --shadow: 0 10px 30px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+  body { -webkit-font-smoothing: antialiased; font-size: 17px; line-height: 1.35; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+
+  .app {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 120px);
+  }
+
+  /* ---------- Header ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .title { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+  .glyph { width: 26px; height: 26px; flex: none; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--ink-2); }
+  .icon-btn:hover { background: var(--bg-2); }
+  .icon-btn svg { width: 22px; height: 22px; }
+
+  /* ---------- Balance ---------- */
+  .balance { padding: 18px 0 22px 36px; border-bottom: 1px solid var(--line); }
+  .balance .who { color: var(--ink-2); font-size: 15px; }
+  .balance .amt { font-size: 34px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+  .balance .amt.even { color: var(--ink-3); }
+  .balance .sub { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .balance .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+
+  .seg { display: inline-flex; background: var(--bg-2); border-radius: 9px; padding: 2px; }
+  .seg button { padding: 5px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: background .15s, color .15s; }
+  .seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  .link-btn { color: var(--blue); font-size: 15px; font-weight: 600; padding: 6px 2px; }
+  .link-btn:disabled { color: var(--ink-3); cursor: default; }
+
+  /* ---------- List ---------- */
+  .month { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 30px 0 4px 36px; }
+  .day { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 2px 36px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .day b { font-size: 17px; font-weight: 700; }
+  .day span { font-size: 15px; color: var(--ink-2); }
+
+  .item { display: flex; align-items: flex-start; gap: 14px; padding: 9px 8px 9px 6px; margin: 0 -8px 0 -6px; border-radius: 9px; cursor: default; }
+  .item:hover { background: var(--bg-2); }
+  .check { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--ink-3); display: grid; place-items: center; transition: background .18s, border-color .18s, transform .12s; }
+  .check:active { transform: scale(.88); }
+  .check svg { width: 13px; height: 13px; opacity: 0; transition: opacity .15s; }
+  .item.done .check { background: var(--blue); border-color: var(--blue); }
+  .item.done .check svg { opacity: 1; }
+  .item .body { flex: 1; min-width: 0; cursor: pointer; }
+  .item .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .meta { font-size: 14px; color: var(--ink-2); margin-top: 1px; }
+  .item .right { text-align: right; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .item .total { font-weight: 500; }
+  .item .owe { font-size: 14px; color: var(--ink-2); margin-top: 1px; }
+  .item.done .name, .item.done .total { color: var(--ink-2); }
+
+  .empty { margin: 56px 0 0 36px; color: var(--ink-2); font-size: 15px; }
+  .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; font-weight: 600; }
+
+  .logbook-toggle { display: flex; align-items: center; gap: 10px; margin: 34px 0 0; padding: 8px 0 8px 2px; color: var(--ink-2); font-size: 15px; font-weight: 600; }
+  .logbook-toggle svg { width: 22px; height: 22px; color: var(--green); }
+  .logbook-toggle .chev { width: 14px; height: 14px; color: var(--ink-3); transition: transform .2s; }
+  .logbook-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+
+  /* ---------- Magic plus ---------- */
+  .fab {
+    position: fixed; right: max(22px, calc(50vw - 310px + 22px)); bottom: calc(env(safe-area-inset-bottom) + 26px);
+    width: 58px; height: 58px; border-radius: 50%; background: var(--blue); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 6px 18px rgba(47,123,246,.42), 0 2px 4px rgba(0,0,0,.12);
+    transition: transform .15s;
+  }
+  .fab:hover { transform: scale(1.05); }
+  .fab:active { transform: scale(.94); }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* ---------- Sheet ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(15, 18, 25, .28); opacity: 0; pointer-events: none; transition: opacity .22s; z-index: 10; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; left: 50%; bottom: 0; width: min(620px, 100%); transform: translate(-50%, 104%);
+    background: var(--sheet); border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
+    padding: 22px 22px calc(env(safe-area-inset-bottom) + 20px); z-index: 11;
+    transition: transform .32s cubic-bezier(.2,.9,.25,1); max-height: 92vh; overflow-y: auto;
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+  @media (min-width: 700px) {
+    .sheet { bottom: auto; top: 50%; border-radius: 16px; transform: translate(-50%, -46%) scale(.98); opacity: 0; pointer-events: none; transition: transform .22s, opacity .18s; }
+    .sheet.open { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+  }
+
+  .sheet .field-title { width: 100%; border: 0; outline: 0; background: none; font-size: 20px; font-weight: 600; padding: 0; margin: 0 0 4px; }
+  .sheet .field-title::placeholder { color: var(--ink-3); }
+  .amount-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
+  .amount-row .cur { font-size: 30px; font-weight: 700; color: var(--ink-2); min-width: 22px; }
+  .amount-row input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 34px; font-weight: 700; letter-spacing: -.02em; padding: 0; font-variant-numeric: tabular-nums; }
+  .amount-row input::placeholder { color: var(--ink-3); }
+
+  .props { margin-top: 12px; border-top: 1px solid var(--line); }
+  .prop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; border-bottom: 1px solid var(--line); }
+  .prop label, .prop .lbl { color: var(--ink-2); font-size: 15px; }
+  .prop input[type="date"] { border: 0; background: var(--bg-2); border-radius: 8px; padding: 6px 10px; font-size: 15px; outline: 0; }
+  .prop input[type="text"], .prop input[type="number"] { border: 0; background: var(--bg-2); border-radius: 8px; padding: 7px 10px; font-size: 15px; outline: 0; width: 140px; text-align: right; }
+
+  .split { padding: 16px 0 6px; border-bottom: 1px solid var(--line); }
+  .split-head { display: flex; justify-content: space-between; font-size: 15px; color: var(--ink-2); margin-bottom: 12px; }
+  .split-head b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: none; margin: 0; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--blue) var(--p, 50%), var(--line) var(--p, 50%)); }
+  input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+  input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--blue); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.06); }
+  input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22); }
+  .presets { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .presets button { font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--bg-2); padding: 5px 10px; border-radius: 7px; font-variant-numeric: tabular-nums; }
+  .presets button.on { color: var(--blue); background: var(--blue-soft); }
+
+  .result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 18px 0 4px; }
+  .result .lbl { font-size: 15px; color: var(--ink-2); }
+  .result .val { font-size: 24px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+  .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; gap: 10px; }
+  .btn { background: var(--blue); color: #fff; font-weight: 600; font-size: 16px; padding: 12px 22px; border-radius: 11px; min-height: 46px; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.ghost { background: none; color: var(--ink-2); padding: 12px 6px; }
+  .btn.danger { background: none; color: var(--red); padding: 12px 6px; }
+
+  .sheet h2 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .note { font-size: 13px; color: var(--ink-2); margin: 14px 0 0; }
+  .sync { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+  .dot.ok { background: var(--green); }
+
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 100px); transform: translate(-50%, 20px); background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20; display: flex; gap: 14px; align-items: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { color: var(--yellow); font-weight: 600; }
+
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <h1 class="title">
+      <svg class="glyph" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="var(--blue)"/><path d="M13 5.5v15" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M13 7.5a5.5 5.5 0 0 0 0 11" fill="#fff"/></svg>
+      Split
+    </h1>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+    </button>
+  </div>
+
+  <section class="balance" aria-live="polite">
+    <div class="who" id="balWho">All square</div>
+    <div class="amt" id="balAmt">€0.00</div>
+    <div class="sub" id="balSub"></div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Display currency">
+        <button data-cur="EUR" aria-pressed="true">EUR</button>
+        <button data-cur="DKK" aria-pressed="false">DKK</button>
+      </div>
+      <button class="link-btn" id="settleBtn">Settle up</button>
+    </div>
+  </section>
+
+  <div id="list"></div>
+
+  <button class="logbook-toggle" id="logToggle" aria-expanded="false" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>
+    <span id="logLabel">Logbook</span>
+    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+  <div id="logbook" hidden></div>
+</main>
+
+<button class="fab" id="addBtn" aria-label="Add expense">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg>
+</button>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- Expense sheet -->
+<form class="sheet" id="sheet" autocomplete="off" aria-label="Expense">
+  <input class="field-title" id="fTitle" placeholder="What was it?" maxlength="80">
+  <div class="amount-row">
+    <span class="cur" id="fCurSym">€</span>
+    <input id="fAmount" inputmode="decimal" placeholder="0.00" aria-label="Amount">
+    <div class="seg" role="group" aria-label="Currency" id="fCurSeg">
+      <button type="button" data-cur="EUR" aria-pressed="true">EUR</button>
+      <button type="button" data-cur="DKK" aria-pressed="false">DKK</button>
+    </div>
+  </div>
+
+  <div class="props">
+    <div class="prop">
+      <span class="lbl">Paid by</span>
+      <div class="seg" role="group" aria-label="Paid by" id="fPayerSeg">
+        <button type="button" data-payer="a" aria-pressed="true" class="nameA">V</button>
+        <button type="button" data-payer="b" aria-pressed="false" class="nameB">Sandrina</button>
+      </div>
+    </div>
+    <div class="prop">
+      <label for="fDate">Date</label>
+      <input type="date" id="fDate">
+    </div>
+    <div class="split">
+      <div class="split-head">
+        <span><span class="nameA">V</span> <b id="fPctA">50%</b></span>
+        <span><span class="nameB">Sandrina</span> <b id="fPctB">50%</b></span>
+      </div>
+      <input type="range" id="fRatio" min="0" max="100" step="1" value="50" aria-label="Split ratio">
+      <div class="presets" id="presets">
+        <button type="button" data-v="50">50 / 50</button>
+        <button type="button" data-v="60">60 / 40</button>
+        <button type="button" data-v="70">70 / 30</button>
+        <button type="button" data-v="100">All <span class="nameA">V</span></button>
+        <button type="button" data-v="0">All <span class="nameB">Sandrina</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="result">
+    <span class="lbl" id="fResultLbl">Sandrina pays back</span>
+    <span class="val" id="fResult">€0.00</span>
+  </div>
+
+  <div class="actions">
+    <div>
+      <button type="button" class="btn ghost" id="fCancel">Cancel</button>
+      <button type="button" class="btn danger" id="fDelete" hidden>Delete</button>
+    </div>
+    <button type="submit" class="btn" id="fSave" disabled>Add expense</button>
+  </div>
+</form>
+
+<!-- Settings sheet -->
+<form class="sheet" id="settings" autocomplete="off" aria-label="Settings">
+  <h2>Settings</h2>
+  <div class="props">
+    <div class="prop"><label for="sA">First person</label><input type="text" id="sA" maxlength="20"></div>
+    <div class="prop"><label for="sB">Second person</label><input type="text" id="sB" maxlength="20"></div>
+    <div class="prop"><label for="sRate">1 EUR in DKK</label><input type="number" id="sRate" step="0.0001" min="0"></div>
+    <div class="prop"><label for="sRatio">Default split (first person %)</label><input type="number" id="sRatio" min="0" max="100" step="1"></div>
+  </div>
+  <p class="note"><span class="sync"><span class="dot" id="syncDot"></span><span id="syncText">This device only</span></span></p>
+  <p class="note">Balances stay in each currency. The rate is only used for the combined total.</p>
+  <div class="actions">
+    <span></span>
+    <button type="submit" class="btn">Done</button>
+  </div>
+</form>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- State ----------
+  const LS_KEY = 'split.v1';
+  const DEFAULT_SETTINGS = { nameA: 'V', nameB: 'Sandrina', rate: 7.46, ratio: 50, display: 'EUR' };
+  let state = { expenses: [], settings: { ...DEFAULT_SETTINGS } };
+  let remote = false;
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const round2 = (n) => Math.round(n * 100) / 100;
+
+  function loadLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_KEY));
+      if (raw && Array.isArray(raw.expenses)) state = { expenses: raw.expenses, settings: { ...DEFAULT_SETTINGS, ...raw.settings } };
+    } catch {}
+  }
+  function saveLocal() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+  // ---------- Server sync (optional; falls back to this device) ----------
+  async function api(method, path, body) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const res = await fetch('api/' + path, {
+        method, signal: ctl.signal, cache: 'no-store',
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) throw new Error(res.status);
+      return await res.json();
+    } finally { clearTimeout(t); }
+  }
+
+  async function pull() {
+    if (location.protocol === 'file:') return;
+    try {
+      const data = await api('GET', 'state');
+      const display = state.settings.display; // display currency is per-device
+      state = { expenses: data.expenses || [], settings: { ...DEFAULT_SETTINGS, ...data.settings, display } };
+      remote = true;
+      saveLocal();
+      render();
+    } catch { if (remote) setSync(); }
+  }
+
+  async function push(method, path, body) {
+    saveLocal();
+    if (!remote) return;
+    try { await api(method, path, body); }
+    catch { toast('Couldn’t sync. Will retry on refresh.'); }
+  }
+
+  const upsert = (e) => {
+    e.updatedAt = Date.now();
+    const i = state.expenses.findIndex(x => x.id === e.id);
+    if (i >= 0) state.expenses[i] = e; else state.expenses.push(e);
+    render();
+    return push('PUT', 'expenses/' + encodeURIComponent(e.id), e);
+  };
+  const remove = (id) => {
+    state.expenses = state.expenses.filter(x => x.id !== id);
+    render();
+    return push('DELETE', 'expenses/' + encodeURIComponent(id));
+  };
+  const saveSettings = () => {
+    render();
+    const { display, ...shared } = state.settings;
+    return push('PUT', 'settings', shared);
+  };
+
+  // ---------- Money ----------
+  const SYM = { EUR: '€', DKK: 'kr' };
+  function fmt(n, cur) {
+    const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return cur === 'EUR' ? '€' + s : s + ' kr';
+  }
+  function parseAmount(v) {
+    if (!v) return NaN;
+    v = String(v).trim().replace(/\s/g, '');
+    // accept 1.234,56 and 1,234.56 and 450,5
+    if (v.includes(',') && v.includes('.')) v = v.lastIndexOf(',') > v.lastIndexOf('.') ? v.replace(/\./g, '').replace(',', '.') : v.replace(/,/g, '');
+    else v = v.replace(',', '.');
+    const n = parseFloat(v);
+    return Number.isFinite(n) && n > 0 ? n : NaN;
+  }
+  // Positive = B owes A. Negative = A owes B.
+  function net(e) {
+    const shareA = e.ratio / 100;
+    return e.payer === 'a' ? e.amount * (1 - shareA) : -e.amount * shareA;
+  }
+  function toDisplay(n, cur) {
+    const d = state.settings.display, r = Number(state.settings.rate) || 7.46;
+    if (cur === d) return n;
+    return d === 'DKK' ? n * r : n / r;
+  }
+
+  // ---------- Render ----------
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  function dayLabel(iso) {
+    const t = todayISO();
+    const y = new Date(t + 'T12:00'); y.setDate(y.getDate() - 1);
+    const yISO = y.toISOString().slice(0, 10);
+    const d = new Date(iso + 'T12:00');
+    if (iso === t) return ['Today', ''];
+    if (iso === yISO) return ['Yesterday', ''];
+    return [String(d.getDate()), WD[d.getDay()]];
+  }
+
+  const CHECK = '<svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.4l2.6 2.6L11 4.5"/></svg>';
+
+  function itemHTML(e) {
+    const { nameA, nameB } = state.settings;
+    const payer = e.payer === 'a' ? nameA : nameB;
+    const other = e.payer === 'a' ? nameB : nameA;
+    const owed = Math.abs(net(e));
+    const split = e.ratio === 50 ? 'split evenly' : `${e.ratio} / ${100 - e.ratio}`;
+    return `<div class="item${e.settled ? ' done' : ''}" data-id="${esc(e.id)}">
+      <button class="check" data-act="toggle" aria-label="${e.settled ? 'Mark unsettled' : 'Mark settled'}">${CHECK}</button>
+      <div class="body" data-act="edit">
+        <div class="name">${esc(e.title || 'Untitled')}</div>
+        <div class="meta">${esc(payer)} paid · ${split}</div>
+      </div>
+      <div class="right" data-act="edit">
+        <div class="total">${fmt(e.amount, e.currency)}</div>
+        <div class="owe">${owed > 0 ? esc(other) + (e.settled ? ' paid ' : ' owes ') + fmt(owed, e.currency) : 'no share'}</div>
+      </div>
+    </div>`;
+  }
+
+  function groupHTML(items) {
+    let html = '', lastMonth = '', lastDay = '';
+    const thisYear = new Date().getFullYear();
+    for (const e of items) {
+      const d = new Date(e.date + 'T12:00');
+      const mKey = e.date.slice(0, 7);
+      if (mKey !== lastMonth) {
+        html += `<div class="month">${MONTHS[d.getMonth()]}${d.getFullYear() !== thisYear ? ' ' + d.getFullYear() : ''}</div>`;
+        lastMonth = mKey; lastDay = '';
+      }
+      if (e.date !== lastDay) {
+        const [a, b] = dayLabel(e.date);
+        html += `<div class="day"><b>${a}</b><span>${b}</span></div>`;
+        lastDay = e.date;
+      }
+      html += itemHTML(e);
+    }
+    return html;
+  }
+
+  let logOpen = false;
+
+  function render() {
+    const { nameA, nameB, display } = state.settings;
+    $$('.nameA').forEach(n => n.textContent = nameA);
+    $$('.nameB').forEach(n => n.textContent = nameB);
+    $$('.balance .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === display));
+
+    const sorted = [...state.expenses].sort((x, y) => y.date.localeCompare(x.date) || (y.createdAt || 0) - (x.createdAt || 0));
+    const open = sorted.filter(e => !e.settled);
+    const done = sorted.filter(e => e.settled);
+
+    // Balance
+    const per = { EUR: 0, DKK: 0 };
+    open.forEach(e => per[e.currency] += net(e));
+    per.EUR = round2(per.EUR); per.DKK = round2(per.DKK);
+    const combined = round2(toDisplay(per.EUR, 'EUR') + toDisplay(per.DKK, 'DKK'));
+    const who = $('#balWho'), amt = $('#balAmt'), sub = $('#balSub');
+    if (Math.abs(combined) < 0.005 && !per.EUR && !per.DKK) {
+      who.textContent = 'All square'; amt.textContent = fmt(0, display); amt.classList.add('even'); sub.textContent = '';
+    } else {
+      amt.classList.remove('even');
+      who.textContent = combined >= 0 ? `${nameB} owes ${nameA}` : `${nameA} owes ${nameB}`;
+      amt.textContent = fmt(combined, display);
+      let line = '';
+      for (const c of ['EUR', 'DKK']) if (per[c]) {
+        const same = (per[c] >= 0) === (combined >= 0);
+        line += line ? (same ? ' + ' : ' − ') + fmt(per[c], c) : (same ? '' : '−') + fmt(per[c], c);
+      }
+      const mixed = (per.EUR && per.DKK) || !per[display];
+      sub.textContent = mixed ? `${line} · at ${state.settings.rate} DKK/EUR` : '';
+    }
+    $('#settleBtn').disabled = open.length === 0;
+
+    // Lists
+    $('#list').innerHTML = open.length ? groupHTML(open)
+      : `<div class="empty"><b>${done.length ? 'Nothing open' : 'No expenses yet'}</b>Tap + to log something you paid for.</div>`;
+    $('#logToggle').hidden = done.length === 0;
+    $('#logLabel').textContent = `Logbook · ${done.length}`;
+    $('#logToggle').setAttribute('aria-expanded', logOpen);
+    $('#logbook').hidden = !logOpen;
+    $('#logbook').innerHTML = logOpen ? groupHTML(done) : '';
+    setSync();
+  }
+
+  function setSync() {
+    $('#syncDot').classList.toggle('ok', remote);
+    $('#syncText').textContent = remote ? `Shared. ${state.settings.nameA} and ${state.settings.nameB} see the same list.` : 'This device only (no server connected)';
+  }
+
+  // ---------- Toast ----------
+  let toastTimer, undoFn;
+  function toast(msg, undo) {
+    $('#toastMsg').textContent = msg;
+    undoFn = undo;
+    $('#toastUndo').hidden = !undo;
+    $('#toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 4000);
+  }
+  $('#toastUndo').addEventListener('click', () => { undoFn && undoFn(); $('#toast').classList.remove('show'); });
+
+  // ---------- Sheets ----------
+  let openSheet = null;
+  function show(el) { openSheet = el; $('#scrim').classList.add('open'); el.classList.add('open'); }
+  function hide() { if (!openSheet) return; openSheet.classList.remove('open'); $('#scrim').classList.remove('open'); openSheet = null; }
+  $('#scrim').addEventListener('click', hide);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hide();
+    if (!openSheet && (e.key === 'n' || e.key === '+') && !e.metaKey && !e.ctrlKey && document.activeElement === document.body) { e.preventDefault(); openExpense(); }
+  });
+
+  // ---------- Expense form ----------
+  let editing = null; // expense being edited, or null for new
+  const form = { currency: 'EUR', payer: 'a' };
+
+  function setSeg(seg, attr, val) { $$(seg + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] === val)); }
+
+  function updateForm() {
+    const { nameA, nameB } = state.settings;
+    const amount = parseAmount($('#fAmount').value);
+    const r = Number($('#fRatio').value);
+    $('#fRatio').style.setProperty('--p', r + '%');
+    $('#fPctA').textContent = r + '%';
+    $('#fPctB').textContent = (100 - r) + '%';
+    $$('#presets button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === r));
+    $('#fCurSym').textContent = SYM[form.currency] === 'kr' ? 'kr' : '€';
+    const other = form.payer === 'a' ? nameB : nameA;
+    const payer = form.payer === 'a' ? nameA : nameB;
+    $('#fResultLbl').textContent = `${other} pays back ${payer}`;
+    const owed = Number.isFinite(amount) ? Math.abs(net({ amount, ratio: r, payer: form.payer })) : 0;
+    $('#fResult').textContent = fmt(owed, form.currency);
+    $('#fSave').disabled = !Number.isFinite(amount);
+  }
+
+  function openExpense(e) {
+    editing = e || null;
+    $('#fTitle').value = e ? e.title : '';
+    $('#fAmount').value = e ? String(e.amount) : '';
+    $('#fDate').value = e ? e.date : todayISO();
+    $('#fRatio').value = e ? e.ratio : state.settings.ratio;
+    form.currency = e ? e.currency : (state.settings.lastCurrency || state.settings.display);
+    form.payer = e ? e.payer : (localStorage.getItem('split.me') || 'a');
+    setSeg('#fCurSeg', 'cur', form.currency);
+    setSeg('#fPayerSeg', 'payer', form.payer);
+    $('#fSave').textContent = e ? 'Save' : 'Add expense';
+    $('#fDelete').hidden = !e;
+    $('#fCancel').hidden = !!e;
+    updateForm();
+    show($('#sheet'));
+    setTimeout(() => (e ? null : $('#fAmount').focus()), 280);
+  }
+
+  $('#addBtn').addEventListener('click', () => openExpense());
+  $('#fCancel').addEventListener('click', hide);
+  ['input', 'change'].forEach(ev => { $('#fAmount').addEventListener(ev, updateForm); $('#fRatio').addEventListener(ev, updateForm); });
+  $('#fCurSeg').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; form.currency = b.dataset.cur; setSeg('#fCurSeg', 'cur', form.currency); updateForm(); });
+  $('#fPayerSeg').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; form.payer = b.dataset.payer; setSeg('#fPayerSeg', 'payer', form.payer); updateForm(); });
+  $('#presets').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; $('#fRatio').value = b.dataset.v; updateForm(); });
+
+  $('#sheet').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const amount = parseAmount($('#fAmount').value);
+    if (!Number.isFinite(amount)) return;
+    const e = editing ? { ...editing } : { id: uid(), createdAt: Date.now(), settled: false };
+    Object.assign(e, {
+      title: $('#fTitle').value.trim(),
+      amount: round2(amount),
+      currency: form.currency,
+      date: $('#fDate').value || todayISO(),
+      payer: form.payer,
+      ratio: Number($('#fRatio').value),
+    });
+    if (!editing) { localStorage.setItem('split.me', form.payer); state.settings.lastCurrency = form.currency; }
+    upsert(e);
+    hide();
+  });
+
+  $('#fDelete').addEventListener('click', () => {
+    if (!editing) return;
+    const gone = { ...editing };
+    remove(gone.id);
+    hide();
+    toast('Expense deleted', () => upsert(gone));
+  });
+
+  // ---------- List interactions ----------
+  function onListClick(ev) {
+    const t = ev.target.closest('[data-act]');
+    if (!t) return;
+    const id = t.closest('.item').dataset.id;
+    const e = state.expenses.find(x => x.id === id);
+    if (!e) return;
+    if (t.dataset.act === 'toggle') {
+      const row = t.closest('.item');
+      row.classList.toggle('done');
+      setTimeout(() => upsert({ ...e, settled: !e.settled, settledAt: e.settled ? null : Date.now() }), 380);
+    } else openExpense(e);
+  }
+  $('#list').addEventListener('click', onListClick);
+  $('#logbook').addEventListener('click', onListClick);
+  $('#logToggle').addEventListener('click', () => { logOpen = !logOpen; render(); });
+
+  $('#settleBtn').addEventListener('click', () => {
+    const open = state.expenses.filter(e => !e.settled);
+    if (!open.length) return;
+    const now = Date.now();
+    const before = open.map(e => ({ ...e }));
+    Promise.all(open.map(e => upsert({ ...e, settled: true, settledAt: now })));
+    toast(`Settled ${open.length} expense${open.length > 1 ? 's' : ''}`, () => before.forEach(upsert));
+  });
+
+  $$('.balance .seg button').forEach(b => b.addEventListener('click', () => {
+    state.settings.display = b.dataset.cur;
+    saveLocal(); render();
+  }));
+
+  // ---------- Settings ----------
+  $('#settingsBtn').addEventListener('click', () => {
+    const s = state.settings;
+    $('#sA').value = s.nameA; $('#sB').value = s.nameB; $('#sRate').value = s.rate; $('#sRatio').value = s.ratio;
+    setSync();
+    show($('#settings'));
+  });
+  $('#settings').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const s = state.settings;
+    s.nameA = $('#sA').value.trim() || DEFAULT_SETTINGS.nameA;
+    s.nameB = $('#sB').value.trim() || DEFAULT_SETTINGS.nameB;
+    const rate = parseFloat($('#sRate').value); if (rate > 0) s.rate = rate;
+    const ratio = parseInt($('#sRatio').value, 10); if (ratio >= 0 && ratio <= 100) s.ratio = ratio;
+    saveSettings();
+    hide();
+  });
+
+  // ---------- Boot ----------
+  loadLocal();
+  render();
+  pull();
+  setInterval(() => { if (!openSheet && document.visibilityState === 'visible') pull(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+})();
+</script>
+</body>
+</html>

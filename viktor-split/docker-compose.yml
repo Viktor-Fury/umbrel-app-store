@@ -1,0 +1,30 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: viktor-split_web_1
+      APP_PORT: 3000
+      # Sandrina has no Umbrel account, so the Umbrel login is off for this app.
+      # Reach it only over your LAN or Tailscale; do not expose it to the internet.
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    # Stock Python image; the app is a single stdlib script shipped in ./app.
+    image: python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
+    user: "1000:1000"
+    restart: on-failure
+    init: true
+    command: ["python", "-u", "/app/server.py"]
+    environment:
+      PORT: 3000
+      DATA_DIR: /data
+      TZ: Europe/Copenhagen
+    volumes:
+      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

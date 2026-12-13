@@ -7,6 +7,7 @@ A personal community app store for [umbrelOS](https://umbrel.com). It packages s
 | App | Version | Port | Upstream |
 | --- | --- | --- | --- |
 | BookOrbit | 3.11.0 | 2666 | [bookorbit/bookorbit](https://github.com/bookorbit/bookorbit) |
+| Split | 1.0.0 | 2668 | This repo (`viktor-split/app`) |
 
 ## Add this store to your Umbrel
 
@@ -52,6 +53,15 @@ After install, add `/books` as a library folder in BookOrbit.
 ### Updating
 
 Bump the image tag in `viktor-bookorbit/docker-compose.yml` and `version` in `viktor-bookorbit/umbrel-app.yml`, then push. Umbrel offers the update in the App Store. Check the [BookOrbit releases](https://github.com/bookorbit/bookorbit/releases) for breaking changes first.
+
+## Split
+
+Shared expenses for two people in EUR and DKK: log what you paid, set the split with a slider, see who owes whom.
+
+- The app is a single stdlib Python script and one HTML file in `viktor-split/app`, run on the stock `python:3.13-alpine` image (pinned by digest).
+- Data is one JSON file at `app-data/viktor-split/data/split.json`.
+- The Umbrel login is **off** for this app so a partner without an Umbrel account can use it. Only open it over your LAN or Tailscale.
+- To update, edit the files in `viktor-split/app`, bump `version` in `viktor-split/umbrel-app.yml`, then push.
 
 ## License
 
