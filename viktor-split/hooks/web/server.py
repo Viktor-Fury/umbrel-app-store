@@ -11,6 +11,9 @@ Serves index.html and a JSON API backed by a single file.
   PUT    /api/settings         -> replace shared settings
   PUT    /api/categories       -> replace the category list (name, icon, colour, keywords)
   DELETE /api/categories       -> back to the built-in categories
+  GET    /api/import/status    -> what the importer can use: OCR, Ollama, model
+  POST   /api/import           -> {text|html|images:[dataURL]} -> items found in a pasted order (nothing is saved)
+  POST   /api/import/name      -> {title} -> a short plain-English name from the local Ollama model
 "categories" is absent from the state until someone edits them; the app then uses its defaults.
 Live EUR-based rates (ECB via Frankfurter, fallback open.er-api.com) are fetched
 hourly into DATA_DIR/rates.json and returned in /api/state as "live".
@@ -25,8 +28,11 @@ import hashlib
 import threading
 import time
 import urllib.request
+import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import importer
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT / "data"))
@@ -243,7 +249,7 @@ def static_file(f):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Split/1.6"
+    server_version = "Split/1.7"
 
     def log_message(self, fmt, *args):
         pass
@@ -257,9 +263,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def read_body(self):
+    def read_body(self, limit=256_000):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 256_000:
+        if n > limit:
             raise ValueError("too large")
         return json.loads(self.rfile.read(n) or b"null")
 
@@ -277,6 +283,8 @@ class Handler(BaseHTTPRequestHandler):
                     st = load()
                 st["live"] = LIVE.get("rates")
                 return self.send_json(st)
+            if p == "import/status":
+                return self.send_json(importer.status(ai_setting()))
             return self.send_json({"error": "not found"}, 404)
         name, ctype = STATIC.get(p, (None, None))
         f = ROOT / name if name else None
@@ -318,7 +326,9 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("bad rate")
                 with LOCK:
                     s = load()
-                    s["settings"] = {"auto": bool(body.get("auto", True)), "rates": rates}
+                    ai = body.get("ai", (s.get("settings") or {}).get("ai", ""))
+                    ai = str(ai or "")[:80]
+                    s["settings"] = {"auto": bool(body.get("auto", True)), "rates": rates, "ai": ai}
                     save(s)
                 return self.send_json({"ok": True})
             if p == "people":
@@ -348,6 +358,38 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"error": str(ex)}, 400)
         return self.send_json({"error": "not found"}, 404)
 
+    def do_POST(self):
+        kind, p = self.route()
+        if kind != "api" or p not in ("import", "import/name"):
+            return self.send_json({"error": "not found"}, 404)
+        try:
+            if p == "import/name":
+                body = self.read_body()
+                title = " ".join(str((body or {}).get("title") or "").split())
+                if not title:
+                    raise ValueError("title required")
+                try:
+                    return self.send_json(importer.ai_name(title, ai_setting()) or {"name": None})
+                except Exception as ex:
+                    return self.send_json({"name": None, "error": "model unavailable: %s" % ex.__class__.__name__})
+            body = self.read_body(limit=24_000_000)
+            if not isinstance(body, dict):
+                raise ValueError("expected an object")
+            payload = {"text": str(body.get("text") or "")[:200_000], "html": str(body.get("html") or "")[:2_000_000]}
+            imgs = body.get("images") or []
+            if not isinstance(imgs, list) or len(imgs) > 8:
+                raise ValueError("up to 8 images")
+            payload["images"] = [base64.b64decode(str(i).split(",", 1)[-1], validate=False) for i in imgs]
+            if not (payload["text"].strip() or payload["html"].strip() or payload["images"]):
+                raise ValueError("nothing to read")
+            try:
+                res = importer.run(payload, ai_setting())
+            except RuntimeError as ex:
+                return self.send_json({"error": str(ex)}, 422)
+            return self.send_json(res)
+        except (ValueError, KeyError, TypeError, AttributeError, json.JSONDecodeError) as ex:
+            return self.send_json({"error": str(ex)}, 400)
+
     def do_DELETE(self):
         kind, p = self.route()
         if kind == "api" and p == "categories":
@@ -364,6 +406,11 @@ class Handler(BaseHTTPRequestHandler):
             s[m.group(1)] = [x for x in s.get(m.group(1), []) if x.get("id") != m.group(2)]
             save(s)
         return self.send_json({"ok": True})
+
+
+def ai_setting():
+    with LOCK:
+        return (load().get("settings") or {}).get("ai") or None
 
 
 # ---------- Live rates ----------

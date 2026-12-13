@@ -10,10 +10,11 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    # Stock Python image; the app is a single stdlib script shipped in ./hooks/web.
-    # It lives under hooks/ because Umbrel only copies docker-compose.yml,
-    # umbrel-app.yml, templates and hooks/ into app-data when an app updates.
-    image: python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
+    # Python + Tesseract OCR (viktor-split/docker/Dockerfile, built by CI to GHCR).
+    # The app itself is stdlib Python shipped in ./hooks/web. It lives under hooks/
+    # because Umbrel only copies docker-compose.yml, umbrel-app.yml, templates and
+    # hooks/ into app-data when an app updates.
+    image: ghcr.io/viktor-fury/split-runtime:1@sha256:7c85474c04680f5f035fecd2dc1cd8605082430b80f05992bf4951747993b488
     user: "1000:1000"
     restart: on-failure
     init: true
@@ -22,6 +23,9 @@ services:
       PORT: 3000
       DATA_DIR: /data
       TZ: Europe/Copenhagen
+      # The Ollama app on this Umbrel (same Docker network). Used only to tidy item
+      # names when importing an order; Split works without it.
+      OLLAMA_URL: http://ollama_ollama_1:11434
     volumes:
       - ${APP_DATA_DIR}/hooks/web:/app:ro
       - ${APP_DATA_DIR}/data:/data

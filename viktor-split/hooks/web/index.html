@@ -256,6 +256,57 @@
   .filter b { color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
   .filter .ico { width: 16px; height: 16px; color: var(--c); }
 
+  /* ---------- Import ---------- */
+  .drop { position: relative; margin: 12px 0 4px; border: 1.5px dashed var(--line); border-radius: 14px; transition: border-color .15s, background .15s; }
+  .drop.over { border-color: var(--blue); background: var(--blue-soft); }
+  .drop textarea { display: block; width: 100%; min-height: 132px; max-height: 40vh; border: 0; outline: 0; background: none; resize: none; padding: 14px 14px 52px; font-size: 15px; line-height: 1.4; }
+  .drop textarea::placeholder { color: var(--ink-3); }
+  .drop .drop-bar { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .drop .pill { height: 32px; display: inline-flex; align-items: center; gap: 6px; }
+  .drop .pill svg { width: 16px; height: 16px; }
+  .shots { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px 52px; margin-top: -40px; }
+  .shots:empty { display: none; }
+  .shot { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--bg-2); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .shot button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; line-height: 20px; }
+  .imp-meta { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .imp-err { color: var(--red); font-size: 14px; margin: 10px 0 0; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--blue); animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+  .imp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .imp-head .sub { font-size: 14px; color: var(--ink-2); }
+  .imp-items { margin-top: 8px; border-top: 1px solid var(--line); }
+  .imp-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .imp-row .check { margin-top: 3px; }
+  .imp-row.on .check { background: var(--blue); border-color: var(--blue); }
+  .imp-row.on .check svg { opacity: 1; }
+  .imp-row .main { flex: 1; min-width: 0; }
+  .imp-row .ln { display: flex; align-items: center; gap: 10px; }
+  .imp-row .it-ic { color: var(--ink-2); }
+  .imp-row .nm { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; line-height: 1.3; padding: 1px 0; resize: none; overflow: hidden; color: var(--ink); }
+  .imp-row .ln { align-items: flex-start; }
+  .imp-row .it-ic { margin-top: 2px; }
+  .imp-row input.amt { width: 92px; border: 0; outline: 0; background: var(--bg-2); border-radius: 8px; padding: 5px 8px; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+  .imp-row .orig { font-size: 13px; color: var(--ink-2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .imp-row .tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .imp-row .tags .tag { margin-left: 0; }
+  .imp-row .tags .amt { margin-left: auto; }
+  .imp-row .ai.seen { color: var(--red); }
+  .imp-row .qty { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .imp-row:not(.on) .nm, .imp-row:not(.on) .amt { color: var(--ink-3); }
+  .imp-row.naming .nm { color: var(--ink-2); }
+  .imp-row .ai { font-size: 12px; font-weight: 600; color: var(--ink-3); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .imp-row .ai .spin { width: 11px; height: 11px; border-width: 1.5px; }
+  .imp-extra { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .imp-extra .lbl { color: var(--ink-2); }
+  .imp-sum { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0 2px; font-size: 15px; }
+  .imp-sum b { font-variant-numeric: tabular-nums; }
+  .imp-sum .warn { color: var(--red); font-size: 13px; }
+  .imp-sum .ok { color: var(--green); font-size: 13px; }
+  .imp-dup { font-size: 14px; color: var(--red); margin: 8px 0 0; }
+
+  .sel { border: 0; background: var(--bg-2); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 15px; color: var(--ink); outline: 0; max-width: 60%; }
   .rate-meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 0; display: flex; align-items: center; gap: 6px; }
 
   /* ---------- Magic plus ---------- */
@@ -445,6 +496,9 @@
       Logbook
     </h1>
     <div class="top-actions">
+      <button class="icon-btn" id="importBtn" aria-label="Import an order" title="Import an order (or just paste one)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5M7.8 10l4.2 4.2 4.2-4.2"/><path d="M4 14.5v2.5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2.5"/></svg>
+      </button>
       <button class="icon-btn log" id="logBtn" aria-label="Logbook" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M8 12.2l2.6 2.6L16 9.4"/></svg>
         <span class="badge" id="logBadge" hidden></span>
@@ -617,11 +671,52 @@
   </div>
 </form>
 
+<!-- Import sheet -->
+<form class="sheet" id="impSheet" autocomplete="off" aria-label="Import an order">
+  <div id="impIn">
+    <h2>Import an order</h2>
+    <div class="drop" id="impDrop">
+      <textarea id="impText" placeholder="Paste the order email or a screenshot of the order, or drop it here." aria-label="Order text"></textarea>
+      <div class="shots" id="impShots"></div>
+      <div class="drop-bar">
+        <button type="button" class="pill" id="impPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg>Screenshot</button>
+        <input type="file" id="impFile" accept="image/*" multiple hidden>
+      </div>
+    </div>
+    <p class="imp-meta" id="impStatus"></p>
+    <p class="imp-err" id="impErr" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="impCancel">Cancel</button>
+      <button type="submit" class="btn" id="impRead" disabled>Read order</button>
+    </div>
+  </div>
+  <div id="impReview" hidden>
+    <button type="button" class="back sm" id="impBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Paste again</button>
+    <div class="imp-head"><h2 id="impTitle">Order</h2><span class="sub" id="impSub"></span></div>
+    <p class="imp-dup" id="impDup" hidden></p>
+    <div class="imp-items" id="impItems"></div>
+    <div id="impExtras"></div>
+    <div class="imp-sum" id="impSum"></div>
+    <div class="props">
+      <div class="block"><span class="lbl">Paid by</span><div class="chips" id="impPayer"></div></div>
+      <div class="block"><span class="lbl">Split between</span><div class="chips" id="impParts"></div><div class="presets" id="impRatio"></div></div>
+      <div class="prop"><label for="iDate">Date</label><span class="date-field"><input type="text" id="iDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" aria-label="Date, day/month/year"><button type="button" class="cal-btn" data-cal="iDate" aria-label="Choose date" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></div>
+      <div class="cal" id="iDateCal" hidden></div>
+      <div class="prop"><span class="lbl">Currency</span><div class="seg" role="group" aria-label="Currency" id="impCur"></div></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="impCancel2">Cancel</button>
+      <button type="submit" class="btn" id="impSave" disabled>Add expenses</button>
+    </div>
+  </div>
+</form>
+
 <!-- Settings sheet -->
 <form class="sheet" id="settings" autocomplete="off" aria-label="Settings">
   <h2>Settings</h2>
   <div class="props">
     <div class="prop"><span class="lbl">Categories</span><button type="button" class="link-btn" id="sCats">Edit categories</button></div>
+    <div class="prop"><label for="sAi">Naming model</label><select id="sAi" class="sel"></select></div>
     <div class="prop"><label for="sAuto">Live exchange rates</label><span class="switch"><input type="checkbox" id="sAuto"><span></span></span></div>
     <div class="prop"><label for="sDKK">1 EUR in DKK</label><input type="number" id="sDKK" step="0.0001" min="0"></div>
     <div class="prop"><label for="sGBP">1 EUR in GBP</label><input type="number" id="sGBP" step="0.0001" min="0"></div>
@@ -697,7 +792,7 @@
     st = st || {};
     const rates = { DKK: 7.46, GBP: 0.84, USD: 1.08, ...(st.rates || {}) };
     if (!st.rates && st.rate) rates.DKK = st.rate;
-    return { auto: st.auto !== false, rates };
+    return { auto: st.auto !== false, rates, ai: typeof st.ai === 'string' ? st.ai : '' };
   }
   function saveLocal() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 
@@ -1032,6 +1127,7 @@
     openSheet.classList.remove('open'); $('#scrim').classList.remove('open'); openSheet = null;
     if (was.id === 'peopleSheet') commitPeople();
     if (was.id === 'catSheet') commitCats();
+    if (was.id === 'impSheet') impReset();
   }
   $('#scrim').addEventListener('click', hide);
   document.addEventListener('keydown', (e) => {
@@ -1562,7 +1658,7 @@
     $('#fCatBtn').setAttribute('aria-expanded', 'false');
     $('#fIconBtn').setAttribute('aria-expanded', 'false');
   }
-  for (const id of ['fDate', 'pDate']) {
+  for (const id of ['fDate', 'pDate', 'iDate']) {
     const el = $('#' + id), cal = $('#' + id + 'Cal'), btn = $(`[data-cal="${id}"]`);
     el.addEventListener('input', (ev) => {
       // Type 13122026 or 13/12/2026; slashes are added as you go.
@@ -1942,6 +2038,7 @@
     $('#sAuto').checked = state.settings.auto;
     fillRates();
     setSync();
+    fillAi();
     show($('#settings'));
   });
   $('#sAuto').addEventListener('change', () => {
@@ -1958,7 +2055,7 @@
     const auto = $('#sAuto').checked;
     const rates = { ...state.settings.rates };
     for (const c of RATE_CURS) { const v = parseFloat($('#s' + c).value); if (v > 0) rates[c] = v; }
-    const next = { auto, rates };
+    const next = { auto, rates, ai: $('#sAi').value };
     if (JSON.stringify(next) !== JSON.stringify(state.settings)) {
       state.settings = next;
       render();
@@ -1966,6 +2063,270 @@
     }
     hide();
   });
+
+  // ---------- Import an order ----------
+  // Paste or drop an order email or screenshot. The server reads it (Tesseract for screenshots,
+  // rules for prices), a local model tidies each name, and nothing is saved until you add it here.
+  const imp = { shots: [], res: null, rows: [], payer: 'a', parts: {}, ratio: 50, cur: 'EUR', extras: {}, gen: 0 };
+  let impInfo = null;
+  async function impStatus() {
+    try { impInfo = await api('GET', 'import/status'); } catch { impInfo = null; }
+    const el = $('#impStatus');
+    if (!remote || !impInfo) { el.innerHTML = '<span class="dot"></span>Importing needs the Split server.'; return; }
+    const bits = [impInfo.ocr ? 'Reads screenshots' : 'Text only (no OCR on this server)',
+      impInfo.ollama && impInfo.model ? `Names with ${esc(impInfo.model)} on your Umbrel` : 'Names from the order (no local model found)'];
+    el.innerHTML = `<span class="dot ${impInfo.ocr && impInfo.model ? 'ok' : ''}"></span>${bits.join(' · ')}`;
+  }
+  function fillAi() {
+    const cur = state.settings.ai || '';
+    const models = (impInfo && impInfo.models) || [];
+    const opts = [['', 'Automatic'], ...models.map(m => [m, m]), ['off', 'Off (keep order names)']];
+    if (cur && cur !== 'off' && !models.includes(cur)) opts.splice(1, 0, [cur, cur + ' (not found)']);
+    $('#sAi').innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  }
+  function impReset() {
+    imp.gen++;
+    imp.shots = []; imp.res = null; imp.rows = []; imp.html = '';
+    $('#impText').value = '';
+    $('#impShots').innerHTML = '';
+    $('#impErr').hidden = true;
+    $('#impIn').hidden = false; $('#impReview').hidden = true;
+    impCanRead();
+  }
+  function impCanRead() { $('#impRead').disabled = !(imp.shots.length || $('#impText').value.trim()); }
+  function openImport() {
+    if (openSheet && openSheet.id !== 'impSheet') hide();
+    if (!openSheet) { impReset(); show($('#impSheet')); }
+    impStatus();
+  }
+  const readFile = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  async function addShots(files) {
+    for (const f of files) {
+      if (!/^image\//.test(f.type) || imp.shots.length >= 8) continue;
+      if (f.size > 15e6) { impError('That image is over 15 MB.'); continue; }
+      imp.shots.push(await readFile(f));
+    }
+    $('#impShots').innerHTML = imp.shots.map((u, i) => `<span class="shot"><img src="${u}" alt="Screenshot ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove screenshot">×</button></span>`).join('');
+    impCanRead();
+  }
+  function impError(msg) { const e = $('#impErr'); e.textContent = msg; e.hidden = !msg; }
+  // Pull an order out of a paste: images, HTML (emails keep their table layout that way) or text.
+  async function takeClip(dt) {
+    const files = [...(dt.files || [])].filter(f => /^image\//.test(f.type));
+    if (files.length) { await addShots(files); return true; }
+    const html = dt.getData && dt.getData('text/html');
+    if (html && /<(table|td|tr|div)\b/i.test(html)) { imp.html = html; $('#impText').value = dt.getData('text/plain') || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); impCanRead(); return true; }
+    return false;
+  }
+  $('#importBtn').addEventListener('click', openImport);
+  $('#impCancel').addEventListener('click', hide);
+  $('#impCancel2').addEventListener('click', hide);
+  $('#impPick').addEventListener('click', () => $('#impFile').click());
+  $('#impFile').addEventListener('change', (ev) => { addShots([...ev.target.files]); ev.target.value = ''; });
+  $('#impShots').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-rm]'); if (!b) return;
+    imp.shots.splice(Number(b.dataset.rm), 1); addShots([]);
+  });
+  $('#impText').addEventListener('input', () => { imp.html = ''; impError(''); impCanRead(); });
+  $('#impText').addEventListener('paste', async (ev) => { if (await takeClip(ev.clipboardData) && ev.clipboardData.files.length) ev.preventDefault(); });
+  const drop = $('#impDrop');
+  drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', async (ev) => { ev.preventDefault(); drop.classList.remove('over'); if (!(await takeClip(ev.dataTransfer))) { const t = ev.dataTransfer.getData('text/plain'); if (t) { $('#impText').value = t; impCanRead(); } } });
+  // Paste an order anywhere on the main screen: opens the importer with it.
+  document.addEventListener('paste', async (ev) => {
+    if (openSheet || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    const dt = ev.clipboardData;
+    const text = dt.getData('text/plain') || '';
+    const hasImg = [...dt.files].some(f => /^image\//.test(f.type));
+    if (!hasImg && !/\d[.,]\d\d/.test(text)) return;
+    ev.preventDefault();
+    openImport();
+    if (!(await takeClip(dt))) { $('#impText').value = text; impCanRead(); }
+  });
+
+  $('#impBack').addEventListener('click', () => { imp.gen++; $('#impReview').hidden = true; $('#impIn').hidden = false; });
+
+  async function impRead() {
+    const btn = $('#impRead');
+    btn.disabled = true; impError('');
+    const old = btn.textContent;
+    btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><span class="spin" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></span>Reading…</span>';
+    const body = imp.shots.length ? { images: imp.shots, text: $('#impText').value } : imp.html ? { html: imp.html } : { text: $('#impText').value };
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 90000);
+      const r = await fetch('api/import', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      clearTimeout(t);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'The server couldn’t read that.');
+      if (!d.items || !d.items.length) throw new Error(d.lines ? 'Found text, but no items with prices. Try a screenshot of the order details, or paste the confirmation email.' : 'Couldn’t find any text in that.');
+      impShow(d);
+    } catch (ex) {
+      impError(ex.name === 'AbortError' ? 'That took too long. Try a smaller screenshot.' : (remote ? ex.message : 'Importing needs the Split server.'));
+    } finally { btn.textContent = old; impCanRead(); }
+  }
+
+  function impShow(d) {
+    imp.res = d;
+    imp.cur = CURS.includes(d.currency) ? d.currency : (localStorage.getItem('split.lastCur') || display);
+    const ids = state.people.map(p => p.id);
+    const me = localStorage.getItem('split.me');
+    imp.payer = ids.includes(me) ? me : ids[0];
+    let last = []; try { last = JSON.parse(localStorage.getItem('split.lastParts')) || []; } catch {}
+    last = last.filter(id => ids.includes(id));
+    imp.parts = Object.fromEntries((last.length ? last : ids).map(id => [id, 1]));
+    imp.ratio = 50;
+    const seen = new Set(state.expenses.map(e => (e.notes || '').split('\n')[0].replace(/ \(× \d+\)$/, '')));
+    imp.rows = d.items.map(it => ({ on: !seen.has(it.title), seen: seen.has(it.title), title: it.title, name: it.name || it.title, amount: it.price, qty: it.qty || 1, edited: false, naming: false }));
+    imp.extras = {
+      ship: d.shipping > 0 ? { on: true, v: d.shipping } : null,
+      disc: d.discount > 0 ? { on: true, v: d.discount } : null,
+    };
+    setDate('iDate', d.date || todayISO());
+    $('#impTitle').textContent = d.merchant ? `${d.merchant} order` : 'Your order';
+    $('#impSub').textContent = d.orderNo ? 'No. ' + d.orderNo : '';
+    const dup = d.orderNo && state.expenses.find(e => (e.notes || '').includes(d.orderNo));
+    $('#impDup').hidden = !dup;
+    if (dup) $('#impDup').textContent = `Already imported: “${dup.title}” on ${toUK(dup.date)} has this order number.`;
+    else if (imp.rows.some(r => r.seen)) { $('#impDup').hidden = false; $('#impDup').textContent = imp.rows.every(r => r.seen) ? 'Everything here is already in Split, so nothing is ticked.' : 'Items already in Split are left unticked.'; }
+    $('#impIn').hidden = true; $('#impReview').hidden = false;
+    impRender();
+    impName(++imp.gen);
+  }
+  // Ask the local model for a tidy name, one item at a time (keeps the small CPU responsive).
+  async function impName(gen) {
+    if (!impInfo || !impInfo.model || state.settings.ai === 'off') return;
+    for (const [i, row] of imp.rows.entries()) {
+      if (gen !== imp.gen) return;
+      if (row.edited || row.seen) continue;
+      row.naming = true; impRenderRow(i);
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
+        const r = await fetch('api/import/name', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: row.title }) });
+        clearTimeout(t);
+        const d = await r.json();
+        if (gen !== imp.gen) return;
+        if (d.name && !row.edited) { row.name = d.name; row.ai = true; }
+      } catch {}
+      row.naming = false; impRenderRow(i);
+    }
+  }
+  function impRowHTML(row, i) {
+    const ic = autoIcon(row.name) || 'shopping-bag';
+    return `<div class="imp-row ${row.on ? 'on' : ''} ${row.naming ? 'naming' : ''}" data-i="${i}">
+      <button type="button" class="check" data-tog="${i}" aria-pressed="${row.on}" aria-label="${row.on ? 'Included' : 'Left out'}: ${esc(row.name)}">${CHECK}</button>
+      <div class="main">
+        <div class="ln"><span class="it-ic">${iconSVG(ic)}</span><textarea class="nm" data-nm="${i}" rows="1" maxlength="80" aria-label="Name">${esc(row.name)}</textarea></div>
+        <div class="orig" title="${esc(row.title)}">${esc(row.title)}</div>
+        <div class="tags">${tagHTML(autoCat(row.name, ic))}${row.qty > 1 ? `<span class="qty">× ${row.qty}</span>` : ''}${row.naming ? '<span class="ai"><span class="spin"></span>Naming…</span>' : ''}${row.seen ? '<span class="ai seen">In Split</span>' : ''}<input class="amt" data-amt="${i}" inputmode="decimal" value="${row.amount.toFixed(2)}" aria-label="Amount"></div>
+      </div></div>`;
+  }
+  function impRenderRow(i) {
+    const el = $(`.imp-row[data-i="${i}"]`); if (!el) return;
+    const focus = document.activeElement && el.contains(document.activeElement);
+    if (focus) return impSum();   // don't yank the field you're typing in
+    el.outerHTML = impRowHTML(imp.rows[i], i);
+    impFit();
+    impSum();
+  }
+  // Discounts are spread over the chosen items by price, so each expense is what it really cost.
+  function impAmounts() {
+    const on = imp.rows.filter(r => r.on);
+    const base = on.reduce((a, r) => a + r.amount, 0);
+    const disc = imp.extras.disc && imp.extras.disc.on ? Math.min(imp.extras.disc.v, base) : 0;
+    let left = round2(disc);
+    const out = new Map();
+    on.forEach((r, k) => {
+      const cut = k === on.length - 1 ? left : round2(disc * r.amount / base);
+      left = round2(left - cut);
+      out.set(r, round2(r.amount - cut));
+    });
+    return out;
+  }
+  function impFit() { document.querySelectorAll('.imp-row .nm').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }); }
+  function impSum() {
+    const amts = impAmounts();
+    let n = amts.size, sum = [...amts.values()].reduce((a, b) => a + b, 0);
+    if (imp.extras.ship && imp.extras.ship.on) { n++; sum += imp.extras.ship.v; }
+    sum = round2(sum);
+    const t = imp.res && imp.res.total;
+    const all = imp.rows.every(r => r.on);
+    let chk = '';
+    if (t != null && all) chk = Math.abs(t - sum) < 0.015 ? '<span class="ok">Matches the order total</span>' : `<span class="warn">Order total says ${fmt(t, imp.cur)}</span>`;
+    $('#impSum').innerHTML = `<span>${n} expense${n === 1 ? '' : 's'} ${chk}</span><b>${fmt(sum, imp.cur)}</b>`;
+    $('#impSave').disabled = !n || !Object.keys(imp.parts).length || [...amts.values()].some(v => !(v > 0));
+    $('#impSave').textContent = n === 1 ? 'Add expense' : `Add ${n} expenses`;
+  }
+  function impRender() {
+    $('#impItems').innerHTML = imp.rows.map(impRowHTML).join('');
+    impFit();
+    const x = imp.extras;
+    $('#impExtras').innerHTML = [
+      x.ship ? `<div class="imp-extra"><span class="lbl">Shipping ${fmt(x.ship.v, imp.cur)} as its own expense</span><span class="switch"><input type="checkbox" data-x="ship" ${x.ship.on ? 'checked' : ''} aria-label="Add shipping"><span></span></span></div>` : '',
+      x.disc ? `<div class="imp-extra"><span class="lbl">Take off the ${fmt(x.disc.v, imp.cur)} discount, spread over the items</span><span class="switch"><input type="checkbox" data-x="disc" ${x.disc.on ? 'checked' : ''} aria-label="Apply discount"><span></span></span></div>` : '',
+    ].join('');
+    $('#impCur').innerHTML = segHTML(imp.cur);
+    impPeople();
+  }
+  function impPeople() {
+    $('#impPayer').innerHTML = state.people.map(p => chip({ id: p.id, tag: 'button', cls: 'lg ' + (p.id === imp.payer ? 'payer' : 'off'), attrs: `data-pid="${esc(p.id)}" aria-pressed="${p.id === imp.payer}"` })).join('');
+    $('#impParts').innerHTML = state.people.map(p => { const on = p.id in imp.parts; return chip({ id: p.id, tag: 'button', cls: 'lg ' + (on ? '' : 'off'), tick: on, attrs: `data-pid="${esc(p.id)}" aria-pressed="${on}"` }); }).join('');
+    const ids = Object.keys(imp.parts);
+    $('#impRatio').innerHTML = ids.length === 2 ? [50, 60, 70, 40, 30].map(v => `<button type="button" data-v="${v}" class="${v === imp.ratio ? 'on' : ''}">${esc(person(ids[0]).name)} ${v} / ${100 - v}</button>`).join('') : '';
+    impSum();
+  }
+  $('#impItems').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-tog]'); if (!b) return;
+    const r = imp.rows[Number(b.dataset.tog)]; r.on = !r.on; impRenderRow(Number(b.dataset.tog));
+  });
+  $('#impItems').addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (t.dataset.nm != null) { const r = imp.rows[Number(t.dataset.nm)]; r.name = t.value.replace(/\n/g, ' '); r.edited = true; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+    if (t.dataset.amt != null) { const v = parseAmount(t.value); imp.rows[Number(t.dataset.amt)].amount = Number.isFinite(v) ? v : 0; t.classList.toggle('bad', !Number.isFinite(v)); }
+    impSum();
+  });
+  $('#impItems').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.dataset.nm != null) { ev.preventDefault(); ev.target.blur(); } });
+  $('#impItems').addEventListener('focusout', (ev) => {
+    const row = ev.target.closest('.imp-row');
+    setTimeout(() => { if (row && row.isConnected && !row.contains(document.activeElement)) impRenderRow(Number(row.dataset.i)); }, 0);
+  });
+  $('#impExtras').addEventListener('change', (ev) => { const k = ev.target.dataset.x; if (k) { imp.extras[k].on = ev.target.checked; impSum(); } });
+  $('#impCur').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; imp.cur = b.dataset.cur; impRender(); });
+  $('#impPayer').addEventListener('click', (ev) => { const b = ev.target.closest('[data-pid]'); if (!b) return; imp.payer = b.dataset.pid; impPeople(); });
+  $('#impParts').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-pid]'); if (!b) return;
+    if (b.dataset.pid in imp.parts) delete imp.parts[b.dataset.pid]; else imp.parts[b.dataset.pid] = 1;
+    imp.parts = Object.fromEntries(state.people.map(p => p.id).filter(id => id in imp.parts).map(id => [id, 1]));
+    imp.ratio = 50; impPeople();
+  });
+  $('#impRatio').addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (!b) return; imp.ratio = Number(b.dataset.v); impPeople(); });
+
+  $('#impSheet').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!$('#impReview').hidden) return impSave();
+    if (!$('#impRead').disabled) impRead();
+  });
+  function impSave() {
+    const ids = Object.keys(imp.parts);
+    if (!ids.length) return;
+    const shares = ids.length === 2 ? { [ids[0]]: imp.ratio, [ids[1]]: 100 - imp.ratio } : Object.fromEntries(ids.map(id => [id, 1]));
+    const d = imp.res, date = getDate('iDate');
+    const ref = [d.merchant ? d.merchant + ' order' : 'Order', d.orderNo].filter(Boolean).join(' ');
+    const made = [];
+    const base = { currency: imp.cur, date, payer: imp.payer, shares, settled: {}, icon: '', category: '' };
+    let t0 = Date.now();
+    for (const [r, amount] of impAmounts()) {
+      made.push({ ...base, id: uid(), createdAt: t0++, title: r.name.trim().slice(0, 80) || r.title.slice(0, 80), amount,
+        notes: [r.title + (r.qty > 1 ? ` (× ${r.qty})` : ''), ref].join('\n') });
+    }
+    if (imp.extras.ship && imp.extras.ship.on) made.push({ ...base, id: uid(), createdAt: t0++, title: `${d.merchant || 'Order'} shipping`, amount: round2(imp.extras.ship.v), notes: ref });
+    localStorage.setItem('split.me', imp.payer);
+    localStorage.setItem('split.lastCur', imp.cur);
+    localStorage.setItem('split.lastParts', JSON.stringify(ids));
+    made.forEach(upsert);
+    hide();
+    toast(`Added ${made.length} expense${made.length === 1 ? '' : 's'}`, () => made.forEach(e => remove(e.id)));
+  }
 
   // ---------- Boot ----------
   loadLocal();
